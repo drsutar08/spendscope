@@ -5,6 +5,10 @@
 //   PLAY_KEY=path/to/service-account.json npm run play-images -- --commit    # upload and save the listing
 //
 // Optional: PLAY_LANG=en-IN to pick the listing language (default: the app's default listing language).
+// Optional: --no-review saves without sending for review. Play only allows it once "managed publishing" is on;
+// otherwise every save is sent for review automatically and Play rejects the flag.
+// A 403 on the final save means the service account may change the listing but not submit it for review: give it
+// release permissions (or Admin) for the app in Play Console, Users and permissions; changes can take hours to apply.
 //
 // The API can set the icon, feature graphic, phone and 7-inch / 10-inch tablet screenshots. It has no type for
 // Chromebook or foldable screenshots: upload chromebook/ and foldable/ in Play Console by hand.
@@ -86,7 +90,8 @@ try {
     }
   }
   if (commit) {
-    await call('POST', `${E}:commit`);
+    console.log('Saving the edit...');
+    await call('POST', `${E}:commit${process.argv.includes('--no-review') ? '?changesNotSentForReview=true' : ''}`);
     console.log(`Saved. Open Play Console > Publishing overview to send the listing change for review.`);
   } else {
     await call('DELETE', E);
