@@ -5,6 +5,7 @@
 //
 // Input:  apps/mobile/store/play/screenshots/*.png   (1080 x 1920 app screens, from the sample statement)
 // Output: apps/mobile/store/play/promo/*.png         (1080 x 1920, ready to upload as phone screenshots)
+//         apps/mobile/store/play/promo/feature-graphic.png (1024 x 500, the listing's feature graphic)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,12 +47,16 @@ const SCREENS = [
   { file: '06-dark.png', a: 'Private', b: 'by design', sub: 'Read on your phone, encrypted when<br>saved. Dark theme too.', left: ['lock', 'indigo'], right: ['moon', 'dark'] },
 ];
 
+const statusIcons = `<span class="icons"><svg viewBox="0 0 22 20" width="22"><rect x="0" y="14" width="4" height="6" rx="1" fill="currentColor"/><rect x="6" y="10" width="4" height="10" rx="1" fill="currentColor"/><rect x="12" y="5" width="4" height="15" rx="1" fill="currentColor"/><rect x="18" y="0" width="4" height="20" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 20" width="26"><path d="M13 19l4.5-5a6.4 6.4 0 0 0-9 0z" fill="currentColor"/><path d="M3.5 9.5a13.5 13.5 0 0 1 19 0M7 12.6a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><svg viewBox="0 0 36 20" width="36"><rect x="1" y="2" width="30" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="20" height="10" rx="2" fill="currentColor"/><rect x="32.5" y="7" width="2.5" height="6" rx="1" fill="currentColor"/></svg></span>`;
+
+const fontFaces = `@font-face{font-family:'Space Grotesk';font-weight:600;src:url(data:font/woff2;base64,${grotesk600}) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;src:url(data:font/woff2;base64,${grotesk700}) format('woff2')}
+@font-face{font-family:'Inter';font-weight:100 900;src:url(data:font/woff2;base64,${inter}) format('woff2')}`;
+
 const tile = { indigo: 'linear-gradient(145deg,#4F46E5,#3730A3)', light: '#FFFFFF', amber: 'linear-gradient(145deg,#FFC070,#F08A24)', dark: 'linear-gradient(145deg,#273052,#111827)' };
 
 const page = (s) => `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:'Space Grotesk';font-weight:600;src:url(data:font/woff2;base64,${grotesk600}) format('woff2')}
-@font-face{font-family:'Space Grotesk';font-weight:700;src:url(data:font/woff2;base64,${grotesk700}) format('woff2')}
-@font-face{font-family:'Inter';font-weight:100 900;src:url(data:font/woff2;base64,${inter}) format('woff2')}
+${fontFaces}
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:Inter,sans-serif;
  background:radial-gradient(900px 600px at 0% 0%,#E4E2FF 0%,transparent 70%),radial-gradient(800px 700px at 100% 55%,#E9E6FF 0%,transparent 70%),linear-gradient(180deg,#F5F4FF,#ECEBFB)}
@@ -84,12 +89,59 @@ p{position:absolute;top:372px;left:0;right:0;text-align:center;font-size:38px;li
 <p>${s.sub}</p>
 <div class="podium"></div>
 <div class="phone"><div class="screen">
- <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 22 20" width="22"><rect x="0" y="14" width="4" height="6" rx="1" fill="currentColor"/><rect x="6" y="10" width="4" height="10" rx="1" fill="currentColor"/><rect x="12" y="5" width="4" height="15" rx="1" fill="currentColor"/><rect x="18" y="0" width="4" height="20" rx="1" fill="currentColor"/></svg><svg viewBox="0 0 26 20" width="26"><path d="M13 19l4.5-5a6.4 6.4 0 0 0-9 0z" fill="currentColor"/><path d="M3.5 9.5a13.5 13.5 0 0 1 19 0M7 12.6a8.5 8.5 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><svg viewBox="0 0 36 20" width="36"><rect x="1" y="2" width="30" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="5" width="20" height="10" rx="2" fill="currentColor"/><rect x="32.5" y="7" width="2.5" height="6" rx="1" fill="currentColor"/></svg></span></div>
+ <div class="status"><span>9:41</span>${statusIcons}</div>
  <div class="cam"></div>
  <img src="data:image/png;base64,${b64(path.join(src, s.file))}">
 </div></div>
 <div class="badge left" style="background:${tile[s.left[1]]}">${badge[s.left[0]].replaceAll('#fff', s.left[1] === 'light' ? '#3730A3' : '#fff')}</div>
 <div class="badge right" style="background:${tile[s.right[1]]}">${badge[s.right[0]].replaceAll('#fff', s.right[1] === 'light' ? '#3730A3' : '#fff')}</div>
+</body></html>`;
+
+// Feature graphic (1024 x 500): the promise on the left, the overview screen in a phone on the right.
+// Play may crop the edges and lay its own play button over the middle, so the words keep clear of both.
+const paint = (s, colour) => badge[s].replaceAll('#fff', colour);
+const feature = `<!doctype html><html><head><meta charset="utf-8"><style>
+${fontFaces}
+*{box-sizing:border-box;margin:0}
+body{width:1024px;height:500px;overflow:hidden;position:relative;font-family:Inter,sans-serif;
+ background:radial-gradient(600px 420px at 0% 0%,#E4E2FF 0%,transparent 70%),radial-gradient(520px 460px at 100% 100%,#E2DEFF 0%,transparent 70%),linear-gradient(120deg,#F5F4FF,#ECEBFB)}
+.blob{position:absolute;border-radius:50%}
+.b1{width:340px;height:340px;left:-170px;bottom:-190px;background:#DCD8FF}
+.b2{width:420px;height:420px;right:-60px;top:-150px;background:#E2DEFF}
+.brand{position:absolute;left:64px;top:62px;display:flex;align-items:center;gap:12px;font-family:'Space Grotesk';font-weight:700;font-size:30px;color:#111827;letter-spacing:-.5px}
+.brand img{width:48px;height:48px;border-radius:13px;box-shadow:0 8px 18px -8px rgba(55,48,163,.5)}
+h1{position:absolute;left:64px;top:132px;font-family:'Space Grotesk';font-weight:700;font-size:66px;line-height:1.02;letter-spacing:-2px;color:#111827}
+h1 span{display:block;background:linear-gradient(90deg,#4338CA,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.swoosh{position:absolute;left:70px;top:276px;width:230px;height:18px}
+p{position:absolute;left:64px;top:312px;font-size:23px;line-height:1.4;font-weight:500;color:#4B5263}
+.chips{position:absolute;left:64px;top:396px;display:flex;gap:10px}
+.chips b{font-weight:600;font-size:17px;color:#3730A3;background:#fff;border-radius:999px;padding:8px 16px;box-shadow:0 6px 14px -8px rgba(55,48,163,.35)}
+.phone{position:absolute;left:660px;top:44px;width:296px;padding:9px;border-radius:44px;transform:rotate(4deg);
+ background:linear-gradient(145deg,#2A2F45,#0B0F19);box-shadow:0 0 0 2px #4B4F66 inset,0 40px 70px -25px rgba(17,24,39,.6),0 16px 30px -14px rgba(55,48,163,.45)}
+.screen{border-radius:36px;overflow:hidden;background:#F3F4F8;position:relative;height:540px}
+.status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;font-weight:600;color:#111827}
+.icons{display:flex;gap:5px;align-items:center}
+.icons svg{display:block;height:11px;width:auto}
+.cam{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#0B0F19}
+.screen img{display:block;width:278px}
+.badge{position:absolute;width:116px;height:116px;border-radius:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 22px 36px -16px rgba(55,48,163,.5),0 0 0 7px rgba(255,255,255,.5)}
+.badge svg{width:74px;height:74px}
+.bl{left:572px;top:236px;transform:rotate(-9deg);background:${tile.indigo}}
+.br{left:872px;top:334px;transform:rotate(8deg);background:${tile.light}}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="brand"><img src="data:image/png;base64,${b64(path.join(root, 'apps/mobile/assets/icon.png'))}">Spendscope</div>
+<h1>See where your<span>money went</span></h1>
+<svg class="swoosh" viewBox="0 0 230 18"><path d="M6 13 Q115 0 224 10" fill="none" stroke="#6D5AE6" stroke-width="6" stroke-linecap="round"/></svg>
+<p>Read your bank statement on your phone.<br>Nothing is uploaded.</p>
+<div class="chips"><b>PDF</b><b>CSV</b><b>Excel</b></div>
+<div class="phone"><div class="screen">
+ <div class="status"><span>9:41</span>${statusIcons}</div>
+ <div class="cam"></div>
+ <img src="data:image/png;base64,${b64(path.join(src, '02-overview.png'))}">
+</div></div>
+<div class="badge bl">${paint('pdf', '#fff')}</div>
+<div class="badge br">${paint('bars', '#3730A3')}</div>
 </body></html>`;
 
 const browser = await chromium.launch();
@@ -99,5 +151,9 @@ for (const s of SCREENS) {
   await tab.evaluate(() => document.fonts.ready);
   await tab.screenshot({ path: path.join(out, s.file) });
 }
+const wide = await browser.newPage({ viewport: { width: 1024, height: 500 } });
+await wide.setContent(feature);
+await wide.evaluate(() => document.fonts.ready);
+await wide.screenshot({ path: path.join(out, 'feature-graphic.png') });
 await browser.close();
-console.log(`${SCREENS.length} store images written to ${path.relative(root, out)}`);
+console.log(`${SCREENS.length} store images and the feature graphic written to ${path.relative(root, out)}`);
