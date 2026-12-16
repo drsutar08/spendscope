@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as XLSX from 'xlsx';
 import { detectFileKind, parseCsvText, parsePdfItems, parseSheets, type Cell, type ParseResult } from '@bsa/core';
 import type { PdfExtractorHandle } from './PdfExtractor';

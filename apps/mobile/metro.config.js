@@ -1,19 +1,5 @@
-// Expo SDK 52+ detects npm workspaces automatically; this file only makes the
-// shared package's TypeScript source explicit so Metro watches it.
+// Expo's defaults already handle npm workspaces: they watch the repo root and resolve the shared
+// @bsa/core package (its "main" is the TypeScript source) through the root node_modules.
 const { getDefaultConfig } = require('expo/metro-config');
-const path = require('path');
 
-const projectRoot = __dirname;
-const workspaceRoot = path.resolve(projectRoot, '../..');
-const config = getDefaultConfig(projectRoot);
-
-config.watchFolders = [workspaceRoot];
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, 'node_modules'),
-  path.resolve(workspaceRoot, 'node_modules'),
-];
-config.resolver.extraNodeModules = {
-  '@bsa/core': path.resolve(workspaceRoot, 'packages/core'),
-};
-
-module.exports = config;
+module.exports = getDefaultConfig(__dirname);

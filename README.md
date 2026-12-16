@@ -31,7 +31,7 @@ bank-statement-analyser/
 │   │   └── ...
 │   └── test/             21 tests against the sample statements
 ├── apps/web/             Vite + React website
-├── apps/mobile/          Expo (React Native) app for Android and iOS
+├── apps/mobile/          Expo SDK 54 (React Native 0.81) app for Android and iOS
 ├── samples/              Synthetic statements to try (CSV, XLSX, PDF, locked PDF)
 └── scripts/make_samples.py
 ```
@@ -55,6 +55,11 @@ that match your Expo SDK:
 ```bash
 cd apps/mobile && npx expo install --fix
 ```
+
+The two apps share one `node_modules`, so they must use the **same React version** (19.1.0, the one Expo SDK 54
+expects). Two copies of React would crash the app. When you upgrade Expo, set `react` and `react-dom` to its version
+in both `apps/mobile/package.json` and `apps/web/package.json`. Google Play needs the Android build to target a recent
+API level: SDK 54 targets API 36 (Android 16).
 
 Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 
