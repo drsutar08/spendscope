@@ -116,10 +116,17 @@ ads SDKs. If any of these change, update this form and the privacy policy before
 
 ### Permissions
 
-The release build asks for none. It declares only `INTERNET`, an install-time permission that users are never
-prompted for. Storage, overlay, vibration and microphone permissions that libraries might add are blocked in
-`app.json` (`android.blockedPermissions`). Files are opened through the system file picker, which needs no
-permission.
+The app never shows a permission prompt. The production bundle (version code 3) declares only normal,
+install-time permissions:
+
+- `INTERNET` and `ACCESS_NETWORK_STATE`, added by React Native and Expo. The app sends no data; the PDF reader
+  runs with all network access blocked.
+- `USE_BIOMETRIC` and `USE_FINGERPRINT`, added by `expo-secure-store` for its optional fingerprint lock.
+  Spendscope does not use that lock, and never asks for a fingerprint.
+
+There is no advertising ID (`AD_ID`). Storage, overlay, vibration and microphone permissions that libraries might
+add are blocked in `app.json` (`android.blockedPermissions`). Files are opened through the system file picker,
+which needs no permission.
 
 ## Build and upload
 
