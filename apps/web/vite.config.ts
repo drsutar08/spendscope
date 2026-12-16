@@ -33,6 +33,8 @@ function cspMeta(): Plugin {
 }
 
 export default defineConfig({
+  // Relative asset URLs, so the same build works at a domain root or under a sub-path such as GitHub Pages' /spendscope/.
+  base: './',
   plugins: [react(), cspMeta()],
   resolve: {
     alias: {

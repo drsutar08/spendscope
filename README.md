@@ -60,6 +60,10 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 
 - **Website:** `npm run web:build` produces `apps/web/dist/`, a static site you can host on Netlify, Vercel,
   Cloudflare Pages, GitHub Pages or any web server.
+  Every push to `main` deploys it to GitHub Pages (`.github/workflows/deploy-web.yml`, after the core tests pass).
+  The build uses relative paths, so it works at a domain root or under a sub-path. GitHub Pages ignores
+  `public/_headers`; the Content Security Policy still applies through the page's <meta> tag, but `frame-ancestors`
+  and the other headers need a host that supports custom headers.
 - **Mobile:** use [EAS Build](https://docs.expo.dev/build/introduction/): `cd apps/mobile && npx eas build -p android`
   (or `-p ios`). The bundle identifier is `com.spendscope.app` (in `app.json`); it cannot change after the first store release.
 

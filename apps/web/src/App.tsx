@@ -106,8 +106,8 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href="/" onClick={(e) => (e.preventDefault(), setAdding(false))}>
-          <img src="/favicon.svg" width="26" height="26" alt="" className="brand-logo" />
+        <a className="brand" href={import.meta.env.BASE_URL} onClick={(e) => (e.preventDefault(), setAdding(false))}>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="26" height="26" alt="" className="brand-logo" />
           Spendscope
         </a>
         <span className="privacy">Your statement is read on this device and never uploaded.</span>
