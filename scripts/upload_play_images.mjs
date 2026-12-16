@@ -92,7 +92,7 @@ try {
   if (commit) {
     console.log('Saving the edit...');
     await call('POST', `${E}:commit${process.argv.includes('--no-review') ? '?changesNotSentForReview=true' : ''}`);
-    console.log(`Saved. Open Play Console > Publishing overview to send the listing change for review.`);
+    console.log(`Saved. Play sends the listing change for review on its own (with managed publishing on, publish it from Publishing overview).`);
   } else {
     await call('DELETE', E);
     console.log('Checked only; nothing was changed. Run again with -- --commit to upload.');
