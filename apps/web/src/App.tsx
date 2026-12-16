@@ -200,7 +200,7 @@ export default function App() {
 
     </div>
       <footer className="site-footer no-print">
-        <span>Best with a statement downloaded from net banking. Scanned pages have no text to read.</span>
+        <span>Spendscope reads statements on this device. Nothing is uploaded.</span>
         <nav aria-label="About">
           <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
           <a href="https://github.com/drsutar08/spendscope" rel="noopener">

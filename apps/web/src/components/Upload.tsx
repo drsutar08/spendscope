@@ -18,6 +18,8 @@ interface Props {
   onRemove: (name: string) => void;
 }
 
+const TIP = 'Tip: a statement downloaded from net banking works best. Scanned or photographed statements have no text to read, so use the PDF, CSV or Excel download instead.';
+
 const BANKS = ['SBI', 'HDFC', 'ICICI', 'Axis', 'Kotak', 'and most other banks'];
 
 const icon = (d: ReactNode) => (
@@ -149,6 +151,7 @@ export function Upload({ intro, busy, pending, warnings, statements, onFiles, on
           <h1>Add statements</h1>
           <p className="lead">Add more months, or another account. Rows that appear in two statements are kept once.</p>
           {picker}
+          <p className="howto">{TIP}</p>
         </section>
         {notes}
         {loaded}
@@ -166,6 +169,7 @@ export function Upload({ intro, busy, pending, warnings, statements, onFiles, on
             worked out on your device.
           </p>
           {picker}
+          <p className="howto">{TIP}</p>
           <ul className="banks" aria-label="Works with">
             {BANKS.map((b) => (
               <li key={b}>{b}</li>

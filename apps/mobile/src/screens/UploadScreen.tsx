@@ -124,6 +124,10 @@ export function UploadScreen({ t, intro, busy, locked, warnings, statements, onP
           </>
         )}
         {picker}
+        <Text style={[styles.tip, { color: t.muted }]}>
+          Tip: a statement downloaded from net banking works best. Scanned or photographed statements have no text to
+          read, so use the PDF, CSV or Excel download instead.
+        </Text>
         {intro && (
           <View style={styles.chips}>
             {BANKS.map((b) => (
@@ -224,9 +228,6 @@ export function UploadScreen({ t, intro, busy, locked, warnings, statements, onP
         </>
       )}
 
-      <Text style={[styles.tip, { color: t.muted }]}>
-        Best with a statement downloaded from net banking. Scanned or photographed pages have no text to read.
-      </Text>
       <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" hitSlop={8} style={styles.privacy}>
         <Text style={{ color: t.accent, fontSize: 14, textDecorationLine: 'underline' }}>Privacy policy</Text>
       </Pressable>
@@ -261,6 +262,6 @@ const styles = StyleSheet.create({
   sampleNote: { backgroundColor: '#FFF4EC', color: '#111827', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, fontWeight: '600', overflow: 'hidden' },
   feature: { borderRadius: 18, padding: 16 },
   privacyCard: { gap: 4, paddingVertical: 18 },
-  tip: { fontSize: 13, lineHeight: 19, paddingHorizontal: 4 },
+  tip: { fontSize: 13, lineHeight: 19, marginTop: -4 },
   privacy: { alignSelf: 'flex-start', paddingHorizontal: 4 },
 });

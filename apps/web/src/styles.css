@@ -184,6 +184,7 @@ main { display: block; }
   border: 1px solid var(--rule-strong); background: var(--surface);
 }
 .password input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--area); }
+.howto { margin-top: -8px; font-size: 0.875rem; line-height: 1.5; color: var(--muted); }
 .banks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.8125rem; color: var(--ink-2); }
 .banks li { background: var(--paper); border-radius: 999px; padding: 7px 12px; }
 
