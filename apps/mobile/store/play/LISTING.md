@@ -80,6 +80,7 @@ Spendscope is free, and its source code is public on GitHub. It is not affiliate
 | Phone screenshots | `screenshots/01-home.png` to `06-dark.png` | 2 to 8; these are 1080 x 1920 (9:16). |
 | Foldable screenshots (optional) | `foldable/01-unfolded-1x1-overview.png` (1440 x 1440, 1:1), `02-unfolded-4x3-where-it-went.png` (1680 x 1260, 4:3), `03-folded-10x16-home.png` (1080 x 1728, 10:16, outer screen), `04-unfolded-3x4-month-by-month.png` (1440 x 1920, 3:4), `05-unfolded-1x1-home.png` (1440 x 1440, 1:1) | 3 to 8: one unfolded 1:1, one unfolded 4:3 and one folded outer screen in portrait 10:16; extras in 4:3, 3:4, 16:10, 10:16, 1:1, 16:9 or 9:16. Each side 960 to 3840 px. |
 | Tablet screenshots, 7-inch and 10-inch (optional) | `tablet/01-home.png` to `06-dark.png` (2560 x 1440, 16:9) | Up to 8 per type, 16:9 or 9:16, each side 1080 to 7680 px. The same six work for both the 7-inch and the 10-inch slot. |
+| Chromebook screenshots (optional) | `chromebook/01-home.png` to `06-dark.png` (2560 x 1440, 16:9) | At least 4, up to 8; 16:9 or 9:16, each side 1080 to 7680 px. |
 
 To change a headline, edit `SCREENS` or `FOLDS` in the script and run `npm run store-screens`. To retake a screen,
 replace the file in `source/` (same name and size) and run it again. The plain screens come from Expo's web preview,

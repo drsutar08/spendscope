@@ -6,10 +6,12 @@
 // Input:  apps/mobile/store/play/source/phone/*.png     (1080 x 1920 app screens, from the sample statement)
 //         apps/mobile/store/play/source/foldable/*.png  (foldable screens, at Play's foldable sizes)
 //         apps/mobile/store/play/source/tablet/*.png    (2560 x 1600 tablet screens, captured at 1280 x 800)
+//         apps/mobile/store/play/source/chromebook/*.png (2560 x 1440 Chromebook screens, captured at 1280 x 720)
 // Output, ready to upload:
 //         apps/mobile/store/play/screenshots/*.png      (1080 x 1920 phone screenshots)
 //         apps/mobile/store/play/foldable/*.png         (foldable screenshots, same sizes as their sources)
 //         apps/mobile/store/play/tablet/*.png           (2560 x 1440, 16:9, for the 7-inch and 10-inch tablet slots)
+//         apps/mobile/store/play/chromebook/*.png       (2560 x 1440, 16:9, Chromebook screenshots)
 //         apps/mobile/store/play/feature-graphic.png    (1024 x 500)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -179,31 +181,33 @@ const foldPage = (s) => {
   const img = path.join(s.dir || foldSrc, s.file);
   const [W, H] = s.size || pngSize(img);
   const side = W / H > 1.2; // landscape: words on the left, device on the right
-  const f = side ? H * (s.tablet ? 0.074 : 0.085) : Math.min(W * 0.096, H * 0.072); // headline size; the rest follows it
+  const big = s.tablet || s.laptop; // a 16:9 store image for a tablet or a Chromebook
+  const f = side ? H * (big ? 0.074 : 0.085) : Math.min(W * 0.096, H * 0.072); // headline size; the rest follows it
   const subSize = f * 0.365;
   const subLines = (s.sub.match(/<br>/g) || []).length + 1;
   // Text block
   const tx = side ? W * 0.065 : 0;
-  const tw = side ? W * (s.tablet ? 0.38 : 0.4) : W;
+  const tw = side ? W * (big ? 0.38 : 0.4) : W;
   const textH = 2.65 * f + subLines * subSize * 1.35;
   const ty = side ? (H - textH) / 2 : f * 0.92;
   // Device box
   const [sw, sh] = pngSize(img).map(Number);
   const box = side
-    ? (s.tablet ? { x: W * 0.45, y: H * 0.08, w: W * 0.53, h: H * 0.84 } : { x: W * 0.47, y: H * 0.08, w: W * 0.5, h: H * 0.84 })
+    ? (s.laptop ? { x: W * 0.465, y: H * 0.1, w: W * 0.49, h: H * 0.8 } : s.tablet ? { x: W * 0.45, y: H * 0.08, w: W * 0.53, h: H * 0.84 } : { x: W * 0.47, y: H * 0.08, w: W * 0.5, h: H * 0.84 })
     : { x: W * (s.folded ? 0.18 : 0.1), y: ty + textH + f * 0.55, w: W * (s.folded ? 0.64 : 0.8), h: 0 };
   if (!side) box.h = H - box.y - H * 0.06;
-  const padK = s.folded ? 16 / 656 : 12 / 656;
+  const padK = s.folded ? 16 / 656 : s.laptop ? 9 / 656 : 12 / 656;
   // Screen width, so that frame + status bar + screenshot fit the box.
   let dw = box.w / (1 + 2 * padK);
-  const statusK = s.tablet ? 1 / 1400 : 1 / 656; // status bar size per px of screen width
-  const fitH = (w) => w * sh / sw + 2 * padK * w + 46 * w * statusK;
+  const statusK = s.laptop ? 0 : s.tablet ? 1 / 1400 : 1 / 656; // a Chromebook window has no phone status bar // status bar size per px of screen width
+  const baseK = s.laptop ? 0.045 : 0; // the laptop's base, below the screen
+  const fitH = (w) => w * sh / sw + 2 * padK * w + 46 * w * statusK + baseK * w;
   // Unfolded, upright: the device is wide and runs off the bottom edge, like a tablet held up to the camera.
   const bleed = !side && !s.folded;
   if (bleed) dw = (W * 0.84) / (1 + 2 * padK);
-  else if (fitH(dw) > box.h) dw = box.h / (sh / sw + 2 * padK + 46 * statusK);
+  else if (fitH(dw) > box.h) dw = box.h / (sh / sw + 2 * padK + 46 * statusK + baseK);
   const pad = padK * dw, k = dw / 656, ks = dw * statusK, statusH = 46 * ks;
-  const devW = dw + 2 * pad, devH = fitH(dw);
+  const devW = dw + 2 * pad, devH = fitH(dw), baseH = baseK * dw;
   const devX = bleed ? (W - devW) / 2 : box.x + (box.w - devW) / 2, devY = side ? box.y + (box.h - devH) / 2 : box.y;
   const bs = 190 * f / 104; // badge size
   const align = side ? 'left' : 'center';
@@ -221,31 +225,36 @@ h1 span{display:block;background:linear-gradient(90deg,#4338CA,#7C3AED);-webkit-
 .swoosh{display:block;width:${f * 2.9}px;height:${f * 0.21}px;margin:${f * 0.02}px ${side ? '0' : 'auto'} 0 ${side ? `${f * 0.05}px` : 'auto'}}
 p{margin-top:${f * 0.26}px;font-size:${subSize}px;line-height:1.35;font-weight:500;color:#4B5263}
 .podium{position:absolute;left:${devX + devW * 0.04}px;width:${devW * 0.92}px;top:${devY + devH - devW * 0.08}px;height:${devW * 0.19}px;border-radius:50%;background:linear-gradient(180deg,#E3E0FF,#CFCBF6);box-shadow:0 30px 60px -20px rgba(55,48,163,.35)}
-.dev{position:absolute;left:${devX}px;top:${devY}px;width:${devW}px;padding:${pad}px;border-radius:${(s.folded ? 84 : 44) * k}px;
+.dev{position:absolute;left:${devX}px;top:${devY}px;width:${devW}px;padding:${pad}px;border-radius:${s.laptop ? `${20 * k}px ${20 * k}px ${4 * k}px ${4 * k}px` : `${(s.folded ? 84 : 44) * k}px`};
  background:linear-gradient(145deg,#2A2F45,#0B0F19);box-shadow:0 0 0 ${3 * k}px #4B4F66 inset,0 50px 90px -30px rgba(17,24,39,.55),0 20px 40px -20px rgba(55,48,163,.4)}
-.screen{border-radius:${(s.folded ? 68 : 32) * k}px;overflow:hidden;background:${s.dark ? '#0B0F19' : '#F3F4F8'};position:relative}
+.screen{border-radius:${s.laptop ? `${8 * k}px ${8 * k}px 0 0` : `${(s.folded ? 68 : 32) * k}px`};overflow:hidden;background:${s.dark ? '#0B0F19' : '#F3F4F8'};position:relative}
 .status{height:${statusH}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${44 * ks}px;font-size:${22 * ks}px;font-weight:600;color:${s.dark ? '#E7EAF3' : '#111827'}}
 .icons{display:flex;gap:${8 * ks}px;align-items:center}
 .icons svg{display:block;height:${20 * ks}px;width:auto}
 .cam{position:absolute;top:${12 * ks}px;${s.folded || s.tablet ? 'left:50%;transform:translateX(-50%)' : `right:${30 * k}px`};width:${24 * ks}px;height:${24 * ks}px;border-radius:50%;background:#0B0F19}
 .screen img{display:block;width:${dw}px}
+.lapcam{position:absolute;top:${pad / 2 - pad * 0.18}px;left:50%;transform:translateX(-50%);width:${pad * 0.36}px;height:${pad * 0.36}px;border-radius:50%;background:#3A3F55}
+.base{position:absolute;left:${devX - devW * 0.06}px;width:${devW * 1.12}px;top:${devY + devH - baseH}px;height:${baseH}px;border-radius:${baseH * 0.12}px ${baseH * 0.12}px ${baseH}px ${baseH}px / ${baseH * 0.12}px ${baseH * 0.12}px ${baseH * 0.9}px ${baseH * 0.9}px;
+ background:linear-gradient(180deg,#EEF0F5 0%,#D3D6E0 40%,#A3A8BA 100%);box-shadow:0 40px 70px -25px rgba(17,24,39,.5),0 16px 30px -14px rgba(55,48,163,.4)}
+.notch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:${devW * 0.14}px;height:${baseH * 0.32}px;border-radius:0 0 ${baseH * 0.3}px ${baseH * 0.3}px;background:#B3B8C8}
 .hinge{position:absolute;top:0;bottom:0;left:50%;width:${28 * k}px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(17,24,39,.07) 50%,transparent);pointer-events:none}
 .badge{position:absolute;width:${bs}px;height:${bs}px;border-radius:${bs * 0.27}px;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 50px -20px rgba(55,48,163,.45),0 0 0 ${bs * 0.053}px rgba(255,255,255,.45)}
 .badge svg{width:${bs * 0.63}px;height:${bs * 0.63}px}
 .left{left:${Math.max(W * 0.02, devX - bs * 0.62)}px;top:${side ? devY + devH - bs * 0.62 : devY + Math.min(devH, H - devY) * 0.16}px;transform:rotate(-8deg)}
-.right{left:${Math.min(W - bs - W * 0.02, devX + devW - bs * 0.38)}px;top:${s.tablet ? devY + devH * 0.42 : side ? devY - bs * 0.3 : devY + Math.min(devH, H - devY) * 0.6}px;transform:rotate(7deg)}
+.right{left:${Math.min(W - bs - W * 0.02, devX + devW - bs * 0.38)}px;top:${big ? devY + devH * 0.42 : side ? devY - bs * 0.3 : devY + Math.min(devH, H - devY) * 0.6}px;transform:rotate(7deg)}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
 <div class="text"><h1>${s.a}<span>${s.b}</span></h1>
 <svg class="swoosh" viewBox="0 0 300 22"><path d="M8 16 Q150 0 292 12" fill="none" stroke="#6D5AE6" stroke-width="7" stroke-linecap="round"/></svg>
 <p>${s.sub}</p></div>
 ${bleed ? '' : '<div class="podium"></div>'}
-<div class="dev"><div class="screen">
- <div class="status"><span>9:41</span>${statusIcons}</div>
- <div class="cam"></div>
+<div class="dev"${s.laptop ? ` style="height:${devH - baseH}px"` : ''}>${s.laptop ? '<div class="lapcam"></div>' : ''}<div class="screen">
+ ${s.laptop ? '' : `<div class="status"><span>9:41</span>${statusIcons}</div>
+ <div class="cam"></div>`}
  <img src="data:image/png;base64,${b64(img)}">
- ${s.folded || s.tablet ? '' : '<div class="hinge"></div>'}
+ ${s.folded || big ? '' : '<div class="hinge"></div>'}
 </div></div>
+${s.laptop ? '<div class="base"><div class="notch"></div></div>' : ''}
 <div class="badge left" style="background:${tile[s.left[1]]}">${badge[s.left[0]].replaceAll('#fff', s.left[1] === 'light' ? '#3730A3' : '#fff')}</div>
 <div class="badge right" style="background:${tile[s.right[1]]}">${badge[s.right[0]].replaceAll('#fff', s.right[1] === 'light' ? '#3730A3' : '#fff')}</div>
 </body></html>` };
@@ -254,8 +263,13 @@ ${bleed ? '' : '<div class="podium"></div>'}
 // (each side 1080 to 7680 px). The screens are captured at 1280 x 800 and shown in a tablet frame.
 const tabletOut = path.join(play, 'tablet');
 fs.mkdirSync(tabletOut, { recursive: true });
-const TABLETS = SCREENS.map((x) => ({ ...x, dir: path.join(source, 'tablet'), out: tabletOut, size: [2560, 1440], tablet: true, dark: x.file.includes('dark') }));
-for (const s of [...FOLDS, ...TABLETS]) {
+const onDevice = (x) => (x.file.includes('dark') ? { ...x, sub: 'Read on your device, encrypted when<br>saved. Dark theme too.', dark: true } : x);
+const TABLETS = SCREENS.map((x) => ({ ...onDevice(x), dir: path.join(source, 'tablet'), out: tabletOut, size: [2560, 1440], tablet: true }));
+// Chromebook screenshots: 2560 x 1440 (16:9, each side 1080 to 7680 px), screens captured at 1280 x 720 in a laptop frame.
+const bookOut = path.join(play, 'chromebook');
+fs.mkdirSync(bookOut, { recursive: true });
+const BOOKS = SCREENS.map((x) => ({ ...onDevice(x), dir: path.join(source, 'chromebook'), out: bookOut, size: [2560, 1440], laptop: true }));
+for (const s of [...FOLDS, ...TABLETS, ...BOOKS]) {
   const { W, H, html } = foldPage(s);
   const t = await browser.newPage({ viewport: { width: W, height: H } });
   await t.setContent(html);
@@ -267,3 +281,4 @@ await browser.close();
 console.log(`${SCREENS.length} phone store images written to ${path.relative(root, out)}, and feature-graphic.png`);
 console.log(`${FOLDS.length} foldable store images written to ${path.relative(root, foldOut)}`);
 console.log(`${TABLETS.length} tablet store images written to ${path.relative(root, tabletOut)}`);
+console.log(`${BOOKS.length} Chromebook store images written to ${path.relative(root, bookOut)}`);
