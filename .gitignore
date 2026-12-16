@@ -10,3 +10,6 @@ apps/mobile/src/lib/pdfjs.generated.ts
 apps/mobile/src/lib/pdfjsAssets.generated.ts
 test-results/
 playwright-report/
+# The built website is committed so hosts that serve files without building (Cloudflare Pages output dir apps/web/dist)
+# can publish it. Rebuild with `npm run web:build` and commit it whenever the website changes.
+!apps/web/dist/
