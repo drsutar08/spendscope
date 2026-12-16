@@ -1,0 +1,22 @@
+{
+  "name": "bank-statement-analyser",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "web": "npm run dev -w @bsa/web",
+    "web:build": "npm run build -w @bsa/web",
+    "mobile": "npm run start -w @bsa/mobile",
+    "test": "npm test -w @bsa/core",
+    "typecheck": "npm run typecheck -w @bsa/core && npm run typecheck -w @bsa/mobile",
+    "samples": "python3 scripts/make_samples.py",
+    "postinstall": "node scripts/bundle-pdfjs-mobile.mjs",
+    "icons": "node scripts/make_icons.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

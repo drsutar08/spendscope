@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.expo/
+web-build/
+*.log
+.DS_Store
+ios/
+android/
+apps/mobile/src/lib/pdfjs.generated.ts
