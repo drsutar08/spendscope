@@ -17,21 +17,9 @@
 // Never commit the key file. *.service-account.json and play-key.json are git-ignored.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { play, pkg, call, inEdit } from './play-api.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const play = path.join(root, 'apps/mobile/store/play');
-const app = JSON.parse(fs.readFileSync(path.join(root, 'apps/mobile/app.json'), 'utf8'));
-const pkg = app.expo.android.package;
 const commit = process.argv.includes('--commit');
-
-const keyFile = process.env.PLAY_KEY;
-if (!keyFile) {
-  console.error('Set PLAY_KEY to the path of the Google Play service account JSON key.');
-  process.exit(1);
-}
-const key = JSON.parse(fs.readFileSync(keyFile, 'utf8'));
 
 const pngs = (dir) => fs.readdirSync(path.join(play, dir)).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(play, dir, f));
 const SETS = [
@@ -42,37 +30,7 @@ const SETS = [
   { type: 'tenInchScreenshots', files: pngs('tablet') },
 ];
 
-// OAuth: a signed JWT, swapped for an access token (service account flow).
-async function token() {
-  const b64u = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
-  const now = Math.floor(Date.now() / 1000);
-  const body = `${b64u({ alg: 'RS256', typ: 'JWT' })}.${b64u({
-    iss: key.client_email, scope: 'https://www.googleapis.com/auth/androidpublisher',
-    aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600,
-  })}`;
-  const jwt = `${body}.${crypto.sign('RSA-SHA256', Buffer.from(body), key.private_key).toString('base64url')}`;
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }),
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(`Sign-in failed: ${JSON.stringify(j)}`);
-  return j.access_token;
-}
-
-const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${pkg}`;
-const UPLOAD = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${pkg}`;
-const auth = { authorization: `Bearer ${await token()}` };
-async function call(method, url, body, headers = {}) {
-  const r = await fetch(url, { method, headers: { ...auth, ...headers }, body });
-  const text = await r.text();
-  if (!r.ok) throw new Error(`${method} ${url.replace(/^https:\/\/[^/]+/, '')} -> ${r.status}\n${text}`);
-  return text ? JSON.parse(text) : {};
-}
-
-const edit = await call('POST', `${API}/edits`, '{}', { 'content-type': 'application/json' });
-const E = `${API}/edits/${edit.id}`;
-try {
+await inEdit(commit, async (E, editId) => {
   const details = await call('GET', `${E}/details`);
   const { listings = [] } = await call('GET', `${E}/listings`);
   const lang = process.env.PLAY_LANG || details.defaultLanguage;
@@ -97,19 +55,9 @@ try {
     if (!commit) continue;
     await call('DELETE', `${E}/listings/${lang}/${s.type}`);
     for (const f of s.files) {
-      await call('POST', `${UPLOAD}/edits/${edit.id}/listings/${lang}/${s.type}?uploadType=media`, fs.readFileSync(f), { 'content-type': 'image/png' });
+      await call('POST', `${E.replace('/androidpublisher/v3/', '/upload/androidpublisher/v3/')}/listings/${lang}/${s.type}?uploadType=media`, fs.readFileSync(f), { 'content-type': 'image/png' });
       console.log(`  uploaded ${path.basename(f)}`);
     }
   }
-  if (commit) {
-    console.log('Saving the edit...');
-    await call('POST', `${E}:commit${process.argv.includes('--no-review') ? '?changesNotSentForReview=true' : ''}`);
-    console.log(`Saved. Play sends the listing change for review on its own (with managed publishing on, publish it from Publishing overview).`);
-  } else {
-    await call('DELETE', E);
-    console.log('Checked only; nothing was changed. Run again with -- --commit to upload.');
-  }
-} catch (e) {
-  await call('DELETE', E).catch(() => {});
-  throw e;
-}
+  if (commit) console.log('Once saved, Play sends the listing change for review on its own (with managed publishing on, publish it from Publishing overview).');
+});
