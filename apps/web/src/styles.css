@@ -653,3 +653,17 @@ tbody tr:last-child td { border-bottom: 0; }
 .crash p { color: var(--muted); line-height: 1.55; margin: 0 0 14px; }
 .crash .crash-detail { font: 0.8125rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; overflow-wrap: anywhere; }
 .crash-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+/* Footer and the privacy policy page (privacy.html). */
+.site-footer { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; max-width: 1180px; margin: 48px auto 0; padding: 20px 24px 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
+.site-footer a { color: var(--accent); }
+.doc { max-width: 720px; margin: 0 auto; padding: 40px 24px 72px; line-height: 1.65; }
+.doc h1 { font-size: 2.25rem; letter-spacing: -0.02em; margin: 0 0 6px; }
+.doc h2 { font-size: 1.1875rem; margin: 34px 0 8px; }
+.doc p, .doc li { color: var(--ink); }
+.doc ul { padding-left: 1.25rem; margin: 8px 0; }
+.doc li { margin: 4px 0; }
+.doc a { color: var(--accent); }
+.doc-meta { color: var(--muted) !important; font-size: 0.9375rem; margin: 0 0 24px; }
+.doc-summary { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; padding: 4px 20px 6px; background: var(--surface); }
+.doc-summary h2 { margin-top: 14px; }

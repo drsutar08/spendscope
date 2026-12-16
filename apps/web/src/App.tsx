@@ -179,6 +179,11 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="site-footer no-print">
+        <span>Spendscope reads statements on this device. Nothing is uploaded.</span>
+        <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+      </footer>
     </div>
   );
 }

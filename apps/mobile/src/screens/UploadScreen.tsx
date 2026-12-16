@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Theme } from '../theme';
 import type { PickedFile } from '../lib/readFile';
+
+/** The same policy the website links to; app stores also ask for this URL. */
+export const PRIVACY_URL = 'https://drsutar08.github.io/spendscope/privacy.html';
 
 export interface LockedFile {
   file: PickedFile;
@@ -120,6 +123,9 @@ export function UploadScreen({ t, busy, locked, warnings, statements, onPick, on
         Your statement is read on this phone and never uploaded. A statement downloaded from net banking works best;
         scanned or photographed statements have no text to read.
       </Text>
+      <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" hitSlop={8} style={styles.privacy}>
+        <Text style={{ color: t.accent, fontSize: 14 }}>Privacy policy</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -140,4 +146,5 @@ const styles = StyleSheet.create({
   notes: { marginTop: 18, padding: 14, borderWidth: 1, borderLeftWidth: 4, borderRadius: 10, gap: 6 },
   loaded: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   tip: { marginTop: 24, fontSize: 13, lineHeight: 19 },
+  privacy: { marginTop: 12, alignSelf: 'flex-start' },
 });

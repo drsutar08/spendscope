@@ -119,3 +119,16 @@ test('saved data survives a reload', async ({ page }) => {
   await page.reload();
   await expect(headline(page)).toContainText(FULL.in);
 });
+
+test('privacy policy: linked from the footer, loads under the CSP, links back to the app', async ({ page }) => {
+  const check = await watch(page);
+  await page.getByRole('link', { name: 'Privacy policy' }).click();
+  await expect(page).toHaveURL(/\/spendscope\/privacy\.html$/);
+  await expect(page).toHaveTitle('Privacy policy — Spendscope');
+  await expect(page.getByRole('heading', { name: 'Privacy policy', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What stays on your device' })).toBeVisible();
+  expect(await page.evaluate(() => document.fonts.check('16px "Inter Variable"'))).toBe(true);
+  await page.getByRole('link', { name: 'Spendscope', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'See where your money went.' })).toBeVisible();
+  await check();
+});

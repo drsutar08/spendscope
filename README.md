@@ -85,6 +85,12 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 
 ## Privacy
 
+The user-facing privacy policy is `apps/web/privacy.html`, published at
+<https://drsutar08.github.io/spendscope/privacy.html> and linked from the website footer and the app's statements
+screen. Use that URL for the Google Play and App Store listings. Update it, and its effective date, whenever data
+handling changes.
+
+
 - **Web:** files are read with the browser File API; results are kept in `localStorage` in that browser only.
   "Clear data" removes them.
 - **Mobile:** files are read with `expo-file-system`; results are kept in AsyncStorage inside the app.

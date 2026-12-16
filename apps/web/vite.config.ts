@@ -74,6 +74,15 @@ export default defineConfig({
       '@bsa/core': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
     },
   },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    // Two pages: the app, and the privacy policy (same CSP, font and styles, none of the app's code).
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
+      },
+    },
+  },
   optimizeDeps: { esbuildOptions: { target: 'es2022' } },
 });
