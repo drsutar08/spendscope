@@ -109,7 +109,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL} onClick={(e) => (e.preventDefault(), setAdding(false))}>
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="34" height="34" alt="" className="brand-logo" />
-          Spendscope
+          ClearStatement
         </a>
         <span className="privacy" title="Your statement is read on this device and never uploaded.">
           On-device only
@@ -200,7 +200,7 @@ export default function App() {
 
     </div>
       <footer className="site-footer no-print">
-        <span>Spendscope reads statements on this device. Nothing is uploaded.</span>
+        <span>ClearStatement reads statements on this device. Nothing is uploaded.</span>
         <nav aria-label="About">
           <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
           <a href={`${import.meta.env.BASE_URL}terms.html`}>Terms</a>

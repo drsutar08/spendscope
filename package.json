@@ -17,7 +17,8 @@
     "icons": "node scripts/make_icons.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "store-screens": "node scripts/make_store_screens.mjs",
-    "play-images": "node scripts/upload_play_images.mjs"
+    "play-images": "node scripts/upload_play_images.mjs",
+    "store-sources": "node scripts/capture_store_sources.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

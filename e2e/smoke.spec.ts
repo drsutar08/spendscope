@@ -44,7 +44,7 @@ test.beforeEach(async ({ page }) => {
 test('page loads with the self-hosted font, icons and manifest', async ({ page }) => {
   const check = await watch(page);
   await page.reload();
-  await expect(page).toHaveTitle(/Spendscope/);
+  await expect(page).toHaveTitle(/ClearStatement/);
   await expect(page.locator('.brand-logo')).toHaveJSProperty('complete', true);
   expect(await page.locator('.brand-logo').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.fonts.check('16px "Inter Variable"'))).toBe(true);
@@ -76,7 +76,7 @@ test('Excel statement: SheetJS loads on demand and the Excel report downloads', 
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Excel report' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^spendscope-summary.*\.xlsx$/);
+  expect((await download).suggestedFilename()).toMatch(/^clearstatement-summary.*\.xlsx$/);
   await check();
 });
 
@@ -124,11 +124,11 @@ test('privacy policy: linked from the footer, loads under the CSP, links back to
   const check = await watch(page);
   await page.getByRole('link', { name: 'Privacy policy' }).click();
   await expect(page).toHaveURL(/\/spendscope\/privacy\.html$/);
-  await expect(page).toHaveTitle('Privacy policy — Spendscope');
+  await expect(page).toHaveTitle('Privacy policy — ClearStatement');
   await expect(page.getByRole('heading', { name: 'Privacy policy', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What stays on your device' })).toBeVisible();
   expect(await page.evaluate(() => document.fonts.check('16px "Inter Variable"'))).toBe(true);
-  await page.getByRole('link', { name: 'Spendscope', exact: true }).click();
+  await page.getByRole('link', { name: 'ClearStatement', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'See where your money went.' })).toBeVisible();
   await check();
 });
@@ -205,7 +205,7 @@ test('terms of service: linked from the footer and from the privacy policy, load
   const check = await watch(page);
   await page.getByRole('link', { name: 'Terms', exact: true }).click();
   await expect(page).toHaveURL(/\/spendscope\/terms\.html$/);
-  await expect(page).toHaveTitle('Terms of service — Spendscope');
+  await expect(page).toHaveTitle('Terms of service — ClearStatement');
   await expect(page.getByRole('heading', { name: 'No warranty' })).toBeVisible();
   await page.goto('./privacy.html');
   await page.getByRole('link', { name: 'terms of service' }).click();

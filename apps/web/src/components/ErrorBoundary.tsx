@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
   componentDidCatch(error: Error, info: { componentStack?: string | null }) {
     // Stays on this device: there is no error reporting service.
-    console.error('Spendscope crashed while rendering', error, info.componentStack);
+    console.error('ClearStatement crashed while rendering', error, info.componentStack);
   }
 
   private retry = () => this.setState((s) => ({ error: null, attempt: s.attempt + 1 }));
@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
       <main className="crash" role="alert">
         <h1>Something went wrong</h1>
         <p>
-          Spendscope hit a problem showing this screen. Your files never left this device. Try again, and if it keeps
+          ClearStatement hit a problem showing this screen. Your files never left this device. Try again, and if it keeps
           happening, clear the saved statements and upload them again.
         </p>
         <p className="crash-detail">{this.state.error.message}</p>

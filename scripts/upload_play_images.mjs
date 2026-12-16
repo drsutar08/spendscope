@@ -1,5 +1,6 @@
-// Uploads the store graphics in apps/mobile/store/play to the Google Play listing, through the
-// Google Play Developer API (androidpublisher v3). It replaces, per type, whatever images are there now.
+// Uploads the store listing in apps/mobile/store/play to Google Play, through the Google Play Developer API
+// (androidpublisher v3): the app name and both descriptions from LISTING.md, and the graphics, replacing per type
+// whatever images are there now.
 //
 //   PLAY_KEY=path/to/service-account.json npm run play-images                # check only, changes nothing
 //   PLAY_KEY=path/to/service-account.json npm run play-images -- --commit    # upload and save the listing
@@ -78,6 +79,17 @@ try {
   console.log(`App ${pkg}; default language ${details.defaultLanguage}; listings: ${listings.map((l) => l.language).join(', ') || 'none'}`);
   if (!listings.some((l) => l.language === lang)) {
     throw new Error(`There is no ${lang} store listing yet. Save the main store listing (name and descriptions) in Play Console first, or set PLAY_LANG.`);
+  }
+  // Listing text: the app name and both descriptions, from the first three code blocks of LISTING.md.
+  const blocks = [...fs.readFileSync(path.join(play, 'LISTING.md'), 'utf8').matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+  const [title, shortDescription, fullDescription] = blocks;
+  if (title.length > 30 || shortDescription.length > 80 || fullDescription.length > 4000) throw new Error('LISTING.md text is over Play\'s limits.');
+  const now = listings.find((l) => l.language === lang);
+  const same = now.title === title && now.shortDescription === shortDescription && now.fullDescription === fullDescription;
+  console.log(`Listing text: "${now.title}" -> "${title}"${same ? ' (no change)' : ''}`);
+  if (commit && !same) {
+    await call('PATCH', `${E}/listings/${lang}`, JSON.stringify({ title, shortDescription, fullDescription }), { 'content-type': 'application/json' });
+    console.log('  updated the name and descriptions');
   }
   for (const s of SETS) {
     const { images = [] } = await call('GET', `${E}/listings/${lang}/${s.type}`);

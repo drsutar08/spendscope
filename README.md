@@ -1,4 +1,4 @@
-# Spendscope — Bank Statement Analyser
+# ClearStatement — Bank Statement Analyser
 
 A React website and a React Native (Expo) app that read a bank statement **on the device** and show where the money
 went: totals in and out, spending by category, month-by-month trends, balance over time, top merchants, recurring

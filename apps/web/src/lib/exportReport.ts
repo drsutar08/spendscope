@@ -10,5 +10,5 @@ export async function exportExcel(a: Analysis, txns: Transaction[], period: stri
     XLSX.utils.book_append_sheet(wb, ws, sheet.name);
   }
   const start = a.summary.startDate;
-  XLSX.writeFile(wb, `spendscope-summary${start ? `-${start}` : ''}.xlsx`);
+  XLSX.writeFile(wb, `clearstatement-summary${start ? `-${start}` : ''}.xlsx`);
 }

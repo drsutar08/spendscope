@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as DocumentPicker from 'expo-document-picker';
@@ -43,6 +43,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export default function App() {
   const pdf = useRef<PdfExtractorHandle>(null);
+  const narrow = useWindowDimensions().width < 400;
   const [saved, setSaved] = useState<Saved | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
   const [busy, setBusy] = useState(false);
@@ -227,8 +228,13 @@ export default function App() {
 
           <View style={[styles.topbar, { backgroundColor: t.surface }]}>
             <Image source={require('../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-            <Text style={[styles.brand, { color: t.ink }]} numberOfLines={1}>
-              Spendscope
+            <Text
+              style={[styles.brand, { color: t.ink }, hasData && narrow && styles.brandSmall]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+            >
+              ClearStatement
             </Text>
             {!hasData && <Text style={[styles.pill, { color: t.ink2, backgroundColor: t.track }]}>On-device</Text>}
             <View style={styles.actions}>
@@ -254,7 +260,7 @@ export default function App() {
                 <Text style={[styles.iconGlyph, { color: t.ink }]}>{mode === 'dark' ? '☀' : '☾'}</Text>
               </Pressable>
               {hasData && (
-                <Pressable onPress={confirmClear} hitSlop={6} accessibilityRole="button" style={[styles.iconBtn, { backgroundColor: t.paper, paddingHorizontal: 10 }]}>
+                <Pressable onPress={confirmClear} hitSlop={6} accessibilityRole="button" style={[styles.iconBtn, { backgroundColor: t.paper, paddingHorizontal: 8 }]}>
                   <Text style={{ color: t.out, fontWeight: '500' }}>Clear</Text>
                 </Pressable>
               )}
@@ -347,9 +353,11 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Fits a 360 dp phone with all three buttons showing.
-  topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginTop: 8, marginBottom: 4, paddingLeft: 10, paddingRight: 6, paddingVertical: 6, borderRadius: 18 },
+  topbar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 12, marginTop: 8, marginBottom: 4, paddingLeft: 10, paddingRight: 6, paddingVertical: 6, borderRadius: 18 },
   logo: { width: 30, height: 30, borderRadius: 8 },
   brand: { flexShrink: 1, fontSize: 18, fontFamily: fonts.displayBold, letterSpacing: -0.2 },
+  // With all three buttons showing, the full name only fits a phone under 400 dp at this size.
+  brandSmall: { fontSize: 15, letterSpacing: -0.3 },
   pill: { fontSize: 12, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
   actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 },
   iconBtn: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

@@ -12,6 +12,7 @@ import { isSealed, seal, unseal, type Aead } from '@bsa/core';
  * works for the visit but nothing is saved: financial data is never written in the clear.
  */
 
+// Named after the app's first name, Spendscope. Do not rename: a new name would lose every saved analysis.
 const DB = 'spendscope';
 const STORE = 'kv';
 const KEY_ID = 'storage-key.v1';

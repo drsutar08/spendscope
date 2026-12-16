@@ -19,7 +19,7 @@ export function reportSheets(a: Analysis, txns: Transaction[], period: string): 
       name: 'Summary',
       widths: [26, 40],
       rows: [
-        ['Spendscope summary'],
+        ['ClearStatement summary'],
         ['Period', period],
         ['From', s.startDate ? formatDate(s.startDate) : ''],
         ['To', s.endDate ? formatDate(s.endDate) : ''],

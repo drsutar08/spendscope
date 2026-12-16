@@ -1,6 +1,6 @@
 {
-  "name": "Spendscope - Statement Analyser",
-  "short_name": "Spendscope",
+  "name": "ClearStatement - Bank Statement Analyser",
+  "short_name": "ClearStatement",
   "description": "Analyse your bank statement in the browser. Your file never leaves your device.",
   "start_url": ".",
   "scope": ".",

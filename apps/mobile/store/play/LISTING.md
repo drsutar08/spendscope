@@ -1,4 +1,4 @@
-# Google Play listing: Spendscope
+# Google Play listing: ClearStatement
 
 Everything the Play Console asks for, ready to paste. The app icon comes from `scripts/make_icons.mjs`
 (`npm run icons`); the feature graphic and every screenshot come from `scripts/make_store_screens.mjs`
@@ -11,7 +11,7 @@ in them is real app output, not a real customer's data.
 **App name** (30 characters max)
 
 ```
-Spendscope: Statement Analyser
+ClearStatement: Spend Analyser
 ```
 
 **Short description** (80 characters max)
@@ -25,7 +25,7 @@ See where your money went. Bank statements analysed on your phone, not uploaded.
 ```
 See where your money went.
 
-Pick a bank statement and Spendscope shows what came in, what went out, and which payments repeat. Everything is worked out on your phone. Your statement is never uploaded, and there is no account to create.
+Pick a bank statement and ClearStatement shows what came in, what went out, and which payments repeat. Everything is worked out on your phone. Your statement is never uploaded, and there is no account to create.
 
 WHAT YOU SEE
 • Money in and money out, your net for the period, average spend a month and your latest balance
@@ -59,7 +59,7 @@ PRIVATE BY DESIGN
 • Saved data is encrypted on your phone with a key kept in Android's secure key store
 • Clear all data from the app at any time
 
-Spendscope is free, and its source code is public on GitHub. It is not affiliated with any bank. Automatic categories are a best guess, so check them before relying on the figures.
+ClearStatement is free, and its source code is public on GitHub. It is not affiliated with any bank. Automatic categories are a best guess, so check them before relying on the figures.
 ```
 
 **App category:** Finance. **Tags:** pick from Play's list, for example Budgeting, Personal finance, Expense tracking.
@@ -104,7 +104,7 @@ which runs the same screens as the app; compare them with the app on a real phon
 
 ### Data safety form
 
-Spendscope sends nothing off the phone, so under Play's definitions it collects and shares no user data.
+ClearStatement sends nothing off the phone, so under Play's definitions it collects and shares no user data.
 
 - Does your app collect or share any of the required user data types? **No.**
 - Is all of the user data collected by your app encrypted in transit? Not asked once you answer No above. If
@@ -125,7 +125,7 @@ install-time permissions:
 - `INTERNET` and `ACCESS_NETWORK_STATE`, added by React Native and Expo. The app sends no data; the PDF reader
   runs with all network access blocked.
 - `USE_BIOMETRIC` and `USE_FINGERPRINT`, added by `expo-secure-store` for its optional fingerprint lock.
-  Spendscope does not use that lock, and never asks for a fingerprint.
+  ClearStatement does not use that lock, and never asks for a fingerprint.
 
 There is no advertising ID (`AD_ID`). Storage, overlay, vibration and microphone permissions that libraries might
 add are blocked in `app.json` (`android.blockedPermissions`). Files are opened through the system file picker,

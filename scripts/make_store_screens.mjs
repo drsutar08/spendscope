@@ -1,5 +1,5 @@
 // Turns the raw app screenshots into Play Store images: a headline, the screen in a phone frame, and a few
-// floating badges, in Spendscope's colours.
+// floating badges, in ClearStatement's colours.
 //
 //   npm run store-screens
 //
@@ -138,7 +138,7 @@ p{position:absolute;left:64px;top:312px;font-size:23px;line-height:1.4;font-weig
 .br{left:872px;top:334px;transform:rotate(8deg);background:${tile.light}}
 </style></head><body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<div class="brand"><img src="data:image/png;base64,${b64(path.join(root, 'apps/mobile/assets/icon.png'))}">Spendscope</div>
+<div class="brand"><img src="data:image/png;base64,${b64(path.join(root, 'apps/mobile/assets/icon.png'))}">ClearStatement</div>
 <h1>See where your<span>money went</span></h1>
 <svg class="swoosh" viewBox="0 0 230 18"><path d="M6 13 Q115 0 224 10" fill="none" stroke="#6D5AE6" stroke-width="6" stroke-linecap="round"/></svg>
 <p>Read your bank statement on your phone.<br>Nothing is uploaded.</p>

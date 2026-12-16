@@ -14,6 +14,7 @@ import { fromBase64, isSealed, seal, toBase64, unseal, type Aead } from '@bsa/co
  * opened: they are removed and the app starts empty, as after "Clear all data". Statements can simply be added again.
  */
 
+// Named after the app's first name, Spendscope. Do not rename: a new name would lose every saved analysis.
 const KEY_NAME = 'spendscope.storage-key.v1';
 
 let aead: Promise<Aead | null> | undefined;

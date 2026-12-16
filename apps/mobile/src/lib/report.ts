@@ -18,7 +18,7 @@ export async function shareExcel(a: Analysis, txns: Transaction[], period: strin
     XLSX.utils.book_append_sheet(wb, ws, sheet.name);
   }
   const base64 = XLSX.write(wb, { type: 'base64', bookType: 'xlsx' });
-  const path = `${FileSystem.cacheDirectory}spendscope-summary.xlsx`;
+  const path = `${FileSystem.cacheDirectory}clearstatement-summary.xlsx`;
   await FileSystem.writeAsStringAsync(path, base64, { encoding: FileSystem.EncodingType.Base64 });
   await share(path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'org.openxmlformats.spreadsheetml.sheet', 'Share Excel report');
 }
@@ -39,7 +39,7 @@ function reportHtml(a: Analysis, period: string): string {
     table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #d9ded8;text-align:left}
     th{color:#5b6275;font-weight:600}.n{text-align:right}
   </style></head><body>
-    <h1>Spendscope summary</h1>
+    <h1>ClearStatement summary</h1>
     <p>${esc(period)}${s.startDate ? `, ${formatDate(s.startDate)} to ${formatDate(s.endDate!)}` : ''}, ${s.count} transactions</p>
     <h1><span class="in">${inr(s.totalCredit)}</span> came in and <span class="out">${inr(s.totalDebit)}</span> went out.</h1>
     <div class="fig">
