@@ -3,11 +3,14 @@
 //
 //   npm run store-screens
 //
-// Input:  apps/mobile/store/play/screenshots/*.png   (1080 x 1920 app screens, from the sample statement)
-// Output: apps/mobile/store/play/promo/*.png         (1080 x 1920, ready to upload as phone screenshots)
-//         apps/mobile/store/play/tablet-promo/*.png   (2560 x 1440 tablet screenshots, from tablet/*.png at 2560 x 1600)
-//         apps/mobile/store/play/foldable-promo/*.png (the foldable screenshots, same sizes as foldable/*.png)
-//         apps/mobile/store/play/promo/feature-graphic.png (1024 x 500, the listing's feature graphic)
+// Input:  apps/mobile/store/play/source/phone/*.png     (1080 x 1920 app screens, from the sample statement)
+//         apps/mobile/store/play/source/foldable/*.png  (foldable screens, at Play's foldable sizes)
+//         apps/mobile/store/play/source/tablet/*.png    (2560 x 1600 tablet screens, captured at 1280 x 800)
+// Output, ready to upload:
+//         apps/mobile/store/play/screenshots/*.png      (1080 x 1920 phone screenshots)
+//         apps/mobile/store/play/foldable/*.png         (foldable screenshots, same sizes as their sources)
+//         apps/mobile/store/play/tablet/*.png           (2560 x 1440, 16:9, for the 7-inch and 10-inch tablet slots)
+//         apps/mobile/store/play/feature-graphic.png    (1024 x 500)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,8 +18,9 @@ import { chromium } from '@playwright/test';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const play = path.join(root, 'apps/mobile/store/play');
-const src = path.join(play, 'screenshots');
-const out = path.join(play, 'promo');
+const source = path.join(play, 'source');
+const src = path.join(source, 'phone');
+const out = path.join(play, 'screenshots');
 fs.mkdirSync(out, { recursive: true });
 
 const b64 = (file) => fs.readFileSync(file).toString('base64');
@@ -156,11 +160,11 @@ for (const s of SCREENS) {
 const wide = await browser.newPage({ viewport: { width: 1024, height: 500 } });
 await wide.setContent(feature);
 await wide.evaluate(() => document.fonts.ready);
-await wide.screenshot({ path: path.join(out, 'feature-graphic.png') });
+await wide.screenshot({ path: path.join(play, 'feature-graphic.png') });
 // Foldable screenshots: the same treatment, at each raw image's own size so Play's aspect ratios still hold.
 // Unfolded screens get a foldable frame with a faint hinge; the folded outer screen gets the phone frame.
-const foldSrc = path.join(play, 'foldable');
-const foldOut = path.join(play, 'foldable-promo');
+const foldSrc = path.join(source, 'foldable');
+const foldOut = path.join(play, 'foldable');
 fs.mkdirSync(foldOut, { recursive: true });
 const FOLDS = [
   { file: '01-unfolded-1x1-overview.png', a: 'Money in and out', b: 'at a glance', sub: 'Net, spend a month and balance, side by side.', left: ['rupee', 'amber'], right: ['bars', 'light'] },
@@ -248,9 +252,9 @@ ${bleed ? '' : '<div class="podium"></div>'}
 };
 // Tablet screenshots: 2560 x 1440 (16:9), which suits both the 7-inch and the 10-inch tablet slots
 // (each side 1080 to 7680 px). The screens are captured at 1280 x 800 and shown in a tablet frame.
-const tabletOut = path.join(play, 'tablet-promo');
+const tabletOut = path.join(play, 'tablet');
 fs.mkdirSync(tabletOut, { recursive: true });
-const TABLETS = SCREENS.map((x) => ({ ...x, dir: path.join(play, 'tablet'), out: tabletOut, size: [2560, 1440], tablet: true, dark: x.file.includes('dark') }));
+const TABLETS = SCREENS.map((x) => ({ ...x, dir: path.join(source, 'tablet'), out: tabletOut, size: [2560, 1440], tablet: true, dark: x.file.includes('dark') }));
 for (const s of [...FOLDS, ...TABLETS]) {
   const { W, H, html } = foldPage(s);
   const t = await browser.newPage({ viewport: { width: W, height: H } });
@@ -260,6 +264,6 @@ for (const s of [...FOLDS, ...TABLETS]) {
   await t.close();
 }
 await browser.close();
-console.log(`${SCREENS.length} store images and the feature graphic written to ${path.relative(root, out)}`);
+console.log(`${SCREENS.length} phone store images written to ${path.relative(root, out)}, and feature-graphic.png`);
 console.log(`${FOLDS.length} foldable store images written to ${path.relative(root, foldOut)}`);
 console.log(`${TABLETS.length} tablet store images written to ${path.relative(root, tabletOut)}`);
