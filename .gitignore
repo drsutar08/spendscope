@@ -13,3 +13,6 @@ playwright-report/
 # The built website is committed so hosts that serve files without building (Cloudflare Pages output dir apps/web/dist)
 # can publish it. Rebuild with `npm run web:build` and commit it whenever the website changes.
 !apps/web/dist/
+# Google Play service account keys: never commit
+*.service-account.json
+play-key.json
