@@ -7,12 +7,13 @@
 // Options: --track=internal (default) | alpha | beta | production
 //          --status=draft (default) | completed. An app that has never been published only accepts draft
 //          releases: roll a draft out in Play Console, Testing > Internal testing > Edit release > Start rollout.
+//          --name="..." names the release (default: the versionCode).
 //          PLAY_NOTES="..." sets the release notes ("What's new") in the app's default language.
 import fs from 'node:fs';
 import path from 'node:path';
 import { call, inEdit, pkg } from './play-api.mjs';
 
-const arg = (name, fallback) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1] || fallback;
+const arg = (name, fallback) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=').slice(1).join('=') || fallback;
 const commit = process.argv.includes('--commit');
 const track = arg('track', 'internal');
 const status = arg('status', 'draft');
@@ -36,7 +37,7 @@ await inEdit(commit, async (E) => {
   await call('PUT', `${E}/tracks/${track}`, JSON.stringify({
     track,
     releases: [{
-      name: `${bundle.versionCode}`, versionCodes: [String(bundle.versionCode)], status,
+      name: arg('name', `${bundle.versionCode}`), versionCodes: [String(bundle.versionCode)], status,
       ...(notes ? { releaseNotes: [{ language: details.defaultLanguage, text: notes }] } : {}),
     }],
   }), { 'content-type': 'application/json' });
