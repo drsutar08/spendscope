@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { accountLabel, analyze, categoryColor, categoryDeltas, EMPTY_PERIOD, findUnusual, inPeriod, previousPeriod, type Period, formatDate, formatINR, type LoanSummary, type Transaction } from '@bsa/core';
 import { PeriodBar } from './PeriodBar';
-import { BalanceLine, MonthlyBars, RankBars, SpendStrip } from './Charts';
+import { BalanceLine, MonthlyBars, RankBars, SpendDonut } from './Charts';
 import { exportExcel } from '../lib/exportReport';
 import { Budgets } from './Budgets';
 import { Forecast } from './Forecast';
@@ -10,6 +10,9 @@ import { NeedsCategory } from './NeedsCategory';
 import { SavingsGoal } from './SavingsGoal';
 import { Transactions } from './Transactions';
 import { Unusual } from './Unusual';
+
+/** Insights shown before "Show more", so the card sits level with the hero beside it. */
+const INSIGHTS_SHOWN = 4;
 
 interface Props {
   openingBalance?: number;
@@ -30,6 +33,7 @@ export function Dashboard({ openingBalance: openingAll, transactions: everything
   const [period, setPeriod] = useState<Period>(EMPTY_PERIOD);
   const [category, setCategory] = useState<string>('');
   const [merchant, setMerchant] = useState<string>('');
+  const [allInsights, setAllInsights] = useState(false);
   const pickMerchant = (m: string) => {
     setMerchant((x) => (x === m ? '' : m));
     setTimeout(() => document.getElementById('transactions')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -92,45 +96,63 @@ export function Dashboard({ openingBalance: openingAll, transactions: everything
     <div className="dash">
       {accountBar}
       {periodBar}
-      <section className="lede hero">
-        <div className="export-actions no-print">
-          <button className="btn ghost" onClick={() => exportExcel(a, transactions, filtered ? 'All time' : `${period.from || 'start'} to ${period.to || 'end'}`).catch((e: Error) => alert(`The Excel report could not be made: ${e.message}`))}>
-            Excel report
-          </button>
-          <button className="btn ghost" onClick={() => window.print()} title="Opens the print dialog; choose Save as PDF">
-            Save as PDF
-          </button>
-        </div>
-        <p className="source">
-          {banks || 'Your statement'}, {formatDate(s.startDate!)} to {formatDate(s.endDate!)}, {s.count} transactions
-        </p>
-        <h1>
-          <span className="in">{formatINR(s.totalCredit, { decimals: false })}</span> came in and{' '}
-          <span className="out">{formatINR(s.totalDebit, { decimals: false })}</span> went out.
-        </h1>
-        <dl className="figures">
-          <div>
-            <dt>Net</dt>
-            <dd className={s.net >= 0 ? 'in' : 'out'}>{formatINR(s.net)}</dd>
-          </div>
-          <div>
-            <dt>Average spend a month</dt>
-            <dd>{formatINR(s.avgMonthlySpend, { decimals: false })}</dd>
-          </div>
-          {s.savingsRate != null && s.savingsRate >= 0 && (
-            <div>
-              <dt>Kept of income</dt>
-              <dd>{Math.round(s.savingsRate * 100)}%</dd>
+      <div className="hero-row">
+        <section className="hero">
+          <div className="hero-top">
+            <p className="source">
+              {banks || 'Your statement'} · {formatDate(s.startDate!)} to {formatDate(s.endDate!)} · {s.count} transactions
+            </p>
+            <div className="export-actions no-print">
+              <button className="btn ghost" onClick={() => exportExcel(a, transactions, filtered ? 'All time' : `${period.from || 'start'} to ${period.to || 'end'}`).catch((e: Error) => alert(`The Excel report could not be made: ${e.message}`))}>
+                Excel report
+              </button>
+              <button className="btn ghost" onClick={() => window.print()} title="Opens the print dialog; choose Save as PDF">
+                Save as PDF
+              </button>
             </div>
-          )}
-          {s.closingBalance != null && (
+          </div>
+          <h1>
+            <span className="in">{formatINR(s.totalCredit, { decimals: false })}</span> in,
+            <br />
+            <span className="out">{formatINR(s.totalDebit, { decimals: false })}</span> out.
+          </h1>
+          <dl className="figures">
             <div>
-              <dt>Closing balance</dt>
-              <dd>{formatINR(s.closingBalance)}</dd>
+              <dt>Net</dt>
+              <dd className={s.net >= 0 ? 'in' : 'out'}>{formatINR(s.net, { decimals: false })}</dd>
             </div>
+            <div>
+              <dt>Spent / month</dt>
+              <dd>{formatINR(s.avgMonthlySpend, { decimals: false })}</dd>
+            </div>
+            {s.savingsRate != null && s.savingsRate >= 0 && (
+              <div>
+                <dt>Kept of income</dt>
+                <dd>{Math.round(s.savingsRate * 100)}%</dd>
+              </div>
+            )}
+            {s.closingBalance != null && (
+              <div>
+                <dt>Balance now</dt>
+                <dd>{formatINR(s.closingBalance, { decimals: false })}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+        <section className="card insight-card">
+          <h2>Worth knowing</h2>
+          <ul className="insights">
+            {(allInsights ? a.insights : a.insights.slice(0, INSIGHTS_SHOWN)).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          {a.insights.length > INSIGHTS_SHOWN && (
+            <button className="btn ghost small no-print" onClick={() => setAllInsights((x) => !x)} aria-expanded={allInsights}>
+              {allInsights ? 'Show fewer' : `Show ${a.insights.length - INSIGHTS_SHOWN} more`}
+            </button>
           )}
-        </dl>
-      </section>
+        </section>
+      </div>
 
       {warnings.length > 0 && (
         <ul className="notes" role="status">
@@ -142,13 +164,50 @@ export function Dashboard({ openingBalance: openingAll, transactions: everything
 
       <NeedsCategory transactions={transactions} onCategory={onCategory} />
 
+      <div className="two">
+        <section className="block">
+          <h2>Where it went</h2>
+          <p className="muted">
+            Select a category to see its transactions below.
+            {delta && prev ? ` Arrows compare with ${prev.label}.` : ''}
+          </p>
+          <SpendDonut data={a.spendingByCategory} delta={delta} compareLabel={prev?.label} active={category} onPick={(c) => setCategory((x) => (x === c ? '' : c))} />
+        </section>
+        <section className="block">
+          <div className="block-head">
+            <h2>Month by month</h2>
+            <span className="key" aria-hidden="true">
+              <span style={{ ['--c' as string]: 'var(--bar-in)' }}>In</span>
+              <span style={{ ['--c' as string]: 'var(--bar-out)' }}>Out</span>
+            </span>
+          </div>
+          <MonthlyBars data={a.monthly} />
+        </section>
+      </div>
+
       <section className="block">
-        <h2>Where it went</h2>
-        <p className="muted">
-          Select a category to see its transactions below.
-          {delta && prev ? ` Arrows compare with ${prev.label}.` : ''}
-        </p>
-        <SpendStrip data={a.spendingByCategory} delta={delta} compareLabel={prev?.label} active={category} onPick={(c) => setCategory((x) => (x === c ? '' : c))} />
+        <h2>Every month, without fail</h2>
+        {a.recurring.length ? (
+          <ul className="tiles">
+            {a.recurring.map((r) => (
+              <li key={r.type + r.merchant} className="tile">
+                <span className="who">
+                  <i style={{ background: categoryColor(r.category) }} />
+                  <span>{r.merchant}</span>
+                </span>
+                <span className={`amt${r.type === 'credit' ? ' in' : ''}`}>
+                  {r.type === 'credit' ? '+' : ''}
+                  {formatINR(r.averageAmount, { decimals: false })}
+                </span>
+                <span className="small">
+                  {r.category}, {r.occurrences} times, last {formatDate(r.lastDate)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No repeating payments yet. Add two or more months of statements to find subscriptions, EMIs and rent.</p>
+        )}
       </section>
 
       <div className="two">
@@ -158,16 +217,9 @@ export function Dashboard({ openingBalance: openingAll, transactions: everything
 
       <div className="two">
         <section className="block">
-          <h2>Month by month</h2>
-          <MonthlyBars data={a.monthly} />
-        </section>
-        <section className="block">
           <h2>{running ? 'Running total' : 'Balance'}</h2>
           <BalanceLine data={a.balanceSeries} running={running} />
         </section>
-      </div>
-
-      <div className="three">
         <section className="block">
           <h2>Paid most to</h2>
           <RankBars
@@ -180,38 +232,6 @@ export function Dashboard({ openingBalance: openingAll, transactions: everything
               color: categoryColor(m.category),
             }))}
           />
-        </section>
-        <section className="block">
-          <h2>Repeats every month</h2>
-          {a.recurring.length ? (
-            <ul className="recurring">
-              {a.recurring.map((r) => (
-                <li key={r.type + r.merchant}>
-                  <i style={{ background: categoryColor(r.category) }} />
-                  <span className="name">
-                    {r.merchant}
-                    <span className="muted small">
-                      {r.category}, {r.occurrences} times, last {formatDate(r.lastDate)}
-                    </span>
-                  </span>
-                  <span className={`amt ${r.type === 'credit' ? 'in' : ''}`}>
-                    {r.type === 'credit' ? '+' : ''}
-                    {formatINR(r.averageAmount, { decimals: false })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">No repeating payments yet. Add two or more months of statements to find subscriptions, EMIs and rent.</p>
-          )}
-        </section>
-        <section className="block">
-          <h2>Worth knowing</h2>
-          <ul className="insights">
-            {a.insights.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
         </section>
       </div>
 

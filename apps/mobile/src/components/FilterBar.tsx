@@ -21,7 +21,7 @@ export function Chip({ t, label, on, onPress }: { t: Theme; label: string; on: b
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={[styles.chip, { borderColor: on ? t.accent : t.ruleStrong, backgroundColor: on ? t.accent : t.surface }]}
+      style={[styles.chip, { borderColor: on ? t.accent : t.paper, backgroundColor: on ? t.accent : t.paper }]}
     >
       <Text numberOfLines={1} style={{ color: on ? t.accentInk : t.ink, fontSize: 14, fontWeight: '500', maxWidth: 240 }}>{label}</Text>
     </Pressable>
@@ -48,7 +48,7 @@ export function FilterBar({ t, accounts, account, onAccount, months, period, onP
           keyboardType="numbers-and-punctuation"
           maxLength={10}
           autoCorrect={false}
-          style={[styles.input, { color: t.ink, borderColor: bad ? t.out : t.ruleStrong, backgroundColor: t.surface }]}
+          style={[styles.input, { color: t.ink, borderColor: bad ? t.out : t.paper, backgroundColor: t.paper }]}
           accessibilityLabel={`${label} date`}
         />
       </View>
@@ -111,6 +111,6 @@ export function FilterBar({ t, accounts, account, onAccount, months, period, onP
 const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, marginBottom: 6 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
-  chip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7 },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, fontSize: 15 },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, fontSize: 15 },
 });

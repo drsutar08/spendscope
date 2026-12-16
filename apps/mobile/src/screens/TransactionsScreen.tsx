@@ -47,11 +47,11 @@ export function TransactionsScreen({ t, transactions, category, setCategory, mer
     <Pressable
       key={label}
       onPress={onPress}
-      style={[styles.chip, { borderColor: on ? t.ink : t.ruleStrong, backgroundColor: on ? t.ink : t.surface }]}
+      style={[styles.chip, { borderColor: on ? t.accent : t.surface, backgroundColor: on ? t.accent : t.surface }]}
       accessibilityState={{ selected: on }}
     >
       {color ? <View style={[styles.swatch, { backgroundColor: color }]} /> : null}
-      <Text style={{ color: on ? t.paper : t.ink, fontSize: 14 }}>{label}</Text>
+      <Text style={{ color: on ? t.accentInk : t.ink, fontSize: 14 }}>{label}</Text>
     </Pressable>
   );
 
@@ -63,7 +63,7 @@ export function TransactionsScreen({ t, transactions, category, setCategory, mer
           onChangeText={setQuery}
           placeholder="Search narration, merchant or amount"
           placeholderTextColor={t.muted}
-          style={[styles.search, { color: t.ink, borderColor: t.ruleStrong, backgroundColor: t.surface }]}
+          style={[styles.search, { color: t.ink, borderColor: t.surface, backgroundColor: t.surface }]}
           clearButtonMode="while-editing"
           autoCorrect={false}
         />
@@ -173,9 +173,9 @@ export function TransactionsScreen({ t, transactions, category, setCategory, mer
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 20, paddingTop: 12, gap: 10 },
-  search: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  search: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   chips: { flexDirection: 'row', gap: 8 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 7 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
   swatch: { width: 10, height: 10, borderRadius: 3 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 6 },
   row: { flexDirection: 'row', gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },

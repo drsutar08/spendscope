@@ -30,14 +30,14 @@ function reportHtml(a: Analysis, period: string): string {
   const s = a.summary;
   const rows = (items: string[][]) => items.map((r) => `<tr>${r.map((c, i) => `<td class="${i ? 'n' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-    body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#18213d;padding:24px}
+    body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;padding:24px}
     h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 6px}
-    p{color:#5b6478;margin:0 0 12px;font-size:12px}
-    .in{color:#1e7a55}.out{color:#b23a30}
-    .fig{display:flex;gap:24px;margin:10px 0}.fig div{border-top:2px solid #18213d;padding-top:4px;font-size:11px;color:#5b6478}
-    .fig b{display:block;font-size:16px;color:#18213d}
+    p{color:#5b6275;margin:0 0 12px;font-size:12px}
+    .in{color:#0b6b58}.out{color:#b4460a}
+    .fig{display:flex;gap:24px;margin:10px 0}.fig div{border-top:2px solid #111827;padding-top:4px;font-size:11px;color:#5b6275}
+    .fig b{display:block;font-size:16px;color:#111827}
     table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid #d9ded8;text-align:left}
-    th{color:#5b6478;font-weight:600}.n{text-align:right}
+    th{color:#5b6275;font-weight:600}.n{text-align:right}
   </style></head><body>
     <h1>Spendscope summary</h1>
     <p>${esc(period)}${s.startDate ? `, ${formatDate(s.startDate)} to ${formatDate(s.endDate!)}` : ''}, ${s.count} transactions</p>

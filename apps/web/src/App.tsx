@@ -104,14 +104,27 @@ export default function App() {
   const hasData = transactions.length > 0;
 
   return (
+    <>
     <div className="app">
       <header className="topbar">
         <a className="brand" href={import.meta.env.BASE_URL} onClick={(e) => (e.preventDefault(), setAdding(false))}>
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="26" height="26" alt="" className="brand-logo" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="34" height="34" alt="" className="brand-logo" />
           Spendscope
         </a>
-        <span className="privacy">Your statement is read on this device and never uploaded.</span>
-        <nav className="topbar-actions">
+        <span className="privacy" title="Your statement is read on this device and never uploaded.">
+          On-device only
+        </span>
+        <nav className="topbar-actions" aria-label="Main">
+          {!hasData && (
+            <>
+              <a className="nav-link" href="#features">
+                Features
+              </a>
+              <a className="nav-link" href="#privacy">
+                Privacy
+              </a>
+            </>
+          )}
           {hasData && (
             <button
               className={`btn ghost theme-toggle${hide ? ' active' : ''}`}
@@ -144,15 +157,19 @@ export default function App() {
               </svg>
             )}
           </button>
-          {hasData && (
+          {hasData ? (
             <>
-              <button className="btn ghost" onClick={() => setAdding((a) => !a)}>
-                {adding ? 'Back to analysis' : 'Add statement'}
-              </button>
               <button className="btn ghost danger" onClick={reset}>
                 Clear data
               </button>
+              <button className={`btn ${adding ? 'ghost' : 'primary'}`} onClick={() => setAdding((a) => !a)}>
+                {adding ? 'Back to analysis' : '+ Add statement'}
+              </button>
             </>
+          ) : (
+            <button className="btn primary" onClick={() => document.getElementById('choose')?.click()} disabled={busy}>
+              Analyse a statement
+            </button>
           )}
         </nav>
       </header>
@@ -160,6 +177,7 @@ export default function App() {
       <main>
         {!hasData || adding ? (
           <Upload
+            intro={!hasData}
             busy={busy}
             pending={pending}
             warnings={warnings}
@@ -180,10 +198,16 @@ export default function App() {
         )}
       </main>
 
-      <footer className="site-footer no-print">
-        <span>Spendscope reads statements on this device. Nothing is uploaded.</span>
-        <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
-      </footer>
     </div>
+      <footer className="site-footer no-print">
+        <span>Best with a statement downloaded from net banking. Scanned pages have no text to read.</span>
+        <nav aria-label="About">
+          <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+          <a href="https://github.com/drsutar08/spendscope" rel="noopener">
+            Source on GitHub
+          </a>
+        </nav>
+      </footer>
+    </>
   );
 }

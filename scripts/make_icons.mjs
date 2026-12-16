@@ -2,7 +2,7 @@
 //
 //   npm run icons
 //
-// The mark is a lens (the "scope") over three bars (where the money went), on the app's navy-to-blue gradient.
+// The mark is a lens (the "scope") over three bars (where the money went), on the app's ink-to-indigo gradient (the Clarity palette).
 // Rendering uses resvg, a standalone SVG renderer, so no browser is needed.
 //
 // Outputs:
@@ -20,12 +20,12 @@ fs.mkdirSync(mobile, { recursive: true });
 fs.mkdirSync(web, { recursive: true });
 
 // ---- palette (same as the apps) ----
-const NAVY = '#18213D';
-const BLUE = '#2B4BA8';
-const PAPER = '#F4F6F3';
-const IN = '#7FE0B4'; // hero "money in" green
-const MID = '#9DB4FF'; // light accent blue
-const OUT = '#FF9D92'; // hero "money out" red
+const NAVY = '#111827';
+const BLUE = '#3730A3';
+const PAPER = '#F3F4F8';
+const IN = '#5EE0B5'; // hero "money in" green
+const MID = '#A5B4FC'; // light accent blue
+const OUT = '#FFB07A'; // hero "money out" orange
 
 /**
  * The lens mark, drawn in a 1024 space centred on (0,0); it spans about 660 x 660.
@@ -63,7 +63,7 @@ function lens({ mini = false, shadow = true, mono = false } = {}) {
 
 const gradient = (id = 'bg') =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${NAVY}"/><stop offset="1" stop-color="${BLUE}"/></linearGradient>
-   <radialGradient id="${id}g" cx="0.22" cy="0.12" r="0.7"><stop offset="0" stop-color="#9DB4FF" stop-opacity="0.35"/><stop offset="1" stop-color="#9DB4FF" stop-opacity="0"/></radialGradient>`;
+   <radialGradient id="${id}g" cx="0.22" cy="0.12" r="0.7"><stop offset="0" stop-color="#A5B4FC" stop-opacity="0.35"/><stop offset="1" stop-color="#A5B4FC" stop-opacity="0"/></radialGradient>`;
 
 const svgDoc = (inner, bg = true) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">

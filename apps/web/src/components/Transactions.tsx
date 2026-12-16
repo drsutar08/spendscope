@@ -141,7 +141,7 @@ export function Transactions({ transactions, category, setCategory, merchant, se
                   </span>
                 </td>
                 <td>
-                  <span className="cat">
+                  <span className="cat" style={{ ['--c' as string]: categoryColor(t.category) }}>
                     <i style={{ background: categoryColor(t.category) }} />
                     <select
                       value={t.category}

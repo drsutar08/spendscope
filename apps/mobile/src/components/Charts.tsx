@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { categoryColor, formatDate, type CategoryTotal, type Delta, type MonthTotal } from '@bsa/core';
+import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { categoryColor, formatDate, formatINRCompact, type CategoryTotal, type Delta, type MonthTotal } from '@bsa/core';
 import { useMoney } from '../lib/money';
-import type { Theme } from '../theme';
+import { fonts, type Theme } from '../theme';
 
 function niceMax(v: number) {
   if (v <= 0) return 1;
@@ -12,7 +12,10 @@ function niceMax(v: number) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-export function SpendStrip({
+const LEGEND_ROWS = 7;
+
+/** Spending by category: a donut and a legend. Tapping either picks a category. */
+export function SpendDonut({
   data,
   t,
   active,
@@ -27,41 +30,68 @@ export function SpendStrip({
   delta?: Record<string, Delta>;
   compareLabel?: string;
 }) {
-  const { inr } = useMoney();
+  const { inr, hide } = useMoney();
+  const [all, setAll] = useState(false);
+  const total = data.reduce((x, c) => x + c.total, 0);
+  const R = 70, C = 2 * Math.PI * R, SIZE = 176;
+  let at = 0;
+  const shown = all ? data : data.filter((c, i) => i < LEGEND_ROWS || c.category === active);
   return (
     <View>
-      <View style={styles.strip}>
-        {data.map((c) => (
-          <Pressable
-            key={c.category}
-            onPress={() => onPick(c.category)}
-            accessibilityLabel={`${c.category}, ${inr(c.total)}`}
-            style={{
-              flexGrow: c.total,
-              minWidth: 3,
-              backgroundColor: categoryColor(c.category),
-              opacity: active && active !== c.category ? 0.22 : 1,
-            }}
-          />
-        ))}
+      <View style={styles.donut}>
+        <Svg width={SIZE} height={SIZE} viewBox="0 0 176 176" accessibilityLabel="Spending split by category">
+          <Circle cx={88} cy={88} r={R} stroke={t.track} strokeWidth={26} fill="none" />
+          {data.map((c) => {
+            const len = total ? (c.total / total) * C : 0;
+            const gap = data.length > 1 && len > 3 ? 1.5 : 0;
+            const seg = (
+              <Circle
+                key={c.category}
+                cx={88}
+                cy={88}
+                r={R}
+                fill="none"
+                stroke={categoryColor(c.category)}
+                strokeWidth={active === c.category ? 32 : 26}
+                strokeDasharray={`${Math.max(len - gap, 0.01)} ${C}`}
+                strokeDashoffset={-at}
+                opacity={active && active !== c.category ? 0.22 : 1}
+                transform="rotate(-90 88 88)"
+                onPress={() => onPick(c.category)}
+              />
+            );
+            at += len;
+            return seg;
+          })}
+        </Svg>
+        <View style={styles.donutCentre} pointerEvents="none">
+          <Text style={{ color: t.muted, fontSize: 12 }}>Spent</Text>
+          <Text style={[styles.donutTotal, { color: t.ink }]}>{hide ? '••••' : formatINRCompact(total, 2)}</Text>
+        </View>
       </View>
-      <View style={{ marginTop: 12 }}>
-        {data.map((c) => (
+      <View style={{ marginTop: 14 }}>
+        {shown.map((c) => (
           <Pressable
             key={c.category}
             onPress={() => onPick(c.category)}
-            style={[styles.legendRow, { borderBottomColor: t.rule }]}
+            style={[styles.legendRow, { backgroundColor: active === c.category ? t.accentSoft : 'transparent' }]}
+            accessibilityRole="button"
             accessibilityState={{ selected: active === c.category }}
           >
             <View style={[styles.swatch, { backgroundColor: categoryColor(c.category) }]} />
             <Text style={[styles.legendName, { color: t.ink, fontWeight: active === c.category ? '700' : '400' }]} numberOfLines={1}>
               {c.category}
+              <Text style={{ color: t.muted, fontSize: 13 }}>  {Math.round(c.share * 100)}%</Text>
             </Text>
-            <Text style={[styles.num, { color: t.ink }]}>{inr(c.total, { decimals: false })}</Text>
             {delta ? <DeltaBadge d={delta[c.category]} t={t} label={compareLabel} /> : null}
-            <Text style={[styles.pct, { color: t.muted }]}>{Math.round(c.share * 100)}%</Text>
+            <Text style={[styles.num, { color: t.ink }]}>{inr(c.total, { decimals: false })}</Text>
           </Pressable>
         ))}
+        {data.length > LEGEND_ROWS && (
+          <Pressable onPress={() => setAll((x) => !x)} accessibilityRole="button" style={[styles.more, { backgroundColor: t.paper }]}>
+            <Text style={{ color: t.ink, fontWeight: '600', fontSize: 14 }}>{all ? 'Show fewer' : `Show all ${data.length} categories`}</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -73,7 +103,8 @@ export function MonthlyBars({ data, t, width }: { data: MonthTotal[]; t: Theme; 
   const W = width, H = 200, L = 44, B = 22, T = 8;
   const max = niceMax(Math.max(...data.map((d) => Math.max(d.credit, d.debit)), 1));
   const slot = (W - L) / Math.max(data.length, 1);
-  const bw = Math.min(22, slot / 3);
+  const bw = Math.min(26, slot / 3);
+  const rx = Math.min(6, bw / 3);
   const y = (v: number) => T + (H - T - B) * (1 - v / max);
   const h = sel != null ? data[sel] : data[data.length - 1];
   return (
@@ -91,8 +122,8 @@ export function MonthlyBars({ data, t, width }: { data: MonthTotal[]; t: Theme; 
           const cx = L + slot * i + slot / 2;
           const dim = sel != null && sel !== i ? 0.4 : 1;
           return [
-            <Rect key={d.month + 'i'} x={cx - bw - 2} y={y(d.credit)} width={bw} height={y(0) - y(d.credit)} rx={3} fill={t.in} opacity={dim} onPress={() => setSel(i)} />,
-            <Rect key={d.month + 'o'} x={cx + 2} y={y(d.debit)} width={bw} height={y(0) - y(d.debit)} rx={3} fill={t.out} opacity={dim} onPress={() => setSel(i)} />,
+            <Rect key={d.month + 'i'} x={cx - bw - 2} y={y(d.credit)} width={bw} height={y(0) - y(d.credit)} rx={rx} fill={t.barIn} opacity={dim} onPress={() => setSel(i)} />,
+            <Rect key={d.month + 'o'} x={cx + 2} y={y(d.debit)} width={bw} height={y(0) - y(d.debit)} rx={rx} fill={t.barOut} opacity={dim} onPress={() => setSel(i)} />,
             <SvgText key={d.month + 't'} x={cx} y={H - 6} fontSize={11} fill={t.muted} textAnchor="middle">
               {d.label}
             </SvgText>,
@@ -106,6 +137,19 @@ export function MonthlyBars({ data, t, width }: { data: MonthTotal[]; t: Theme; 
           <Text style={{ color: t.out }}>Out {inr(h.debit, { decimals: false })}</Text>
           {sel == null ? '   Tap a month' : ''}
         </Text>
+      )}
+      {data.length <= 12 && (
+        <View style={styles.nets}>
+          {data.map((d) => (
+            <View key={d.month} style={styles.net}>
+              <Text style={{ color: t.ink, fontWeight: '600', fontSize: 13 }}>{d.label}</Text>
+              <Text style={[styles.netValue, { color: d.net >= 0 ? t.in : t.out }]}>
+                {d.net >= 0 ? '+' : '−'}
+                {inr(Math.abs(d.net), { decimals: false })}
+              </Text>
+            </View>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -174,7 +218,7 @@ export function RankBars({
             </Text>
             <Text style={[styles.num, { color: t.ink }]}>{inr(r.value, { decimals: false })}</Text>
           </View>
-          <View style={[styles.track, { backgroundColor: t.paper }]}>
+          <View style={[styles.track, { backgroundColor: t.track }]}>
             <View style={{ width: `${(r.value / max) * 100}%`, height: '100%', borderRadius: 3, backgroundColor: r.color }} />
           </View>
           {r.sub ? <Text style={{ color: t.muted, fontSize: 12 }}>{r.sub}</Text> : null}
@@ -192,7 +236,7 @@ export function DeltaBadge({ d, t, label }: { d?: Delta; t: Theme; label?: strin
   const text = none ? 'new' : flat ? '– 0%' : `${up ? '▲' : '▼'} ${Math.abs(Math.round(d!.pct as number))}%`;
   return (
     <View
-      style={[styles.delta, { backgroundColor: none || flat ? t.paper : up ? 'rgba(178,58,48,0.12)' : 'rgba(30,122,85,0.14)' }]}
+      style={[styles.delta, { backgroundColor: none || flat ? t.paper : up ? t.tintOut : t.tintIn }]}
       accessibilityLabel={none ? `New, nothing in ${label}` : `${text} compared with ${label}`}
     >
       <Text style={{ color, fontSize: 11, fontWeight: '700' }}>{text}</Text>
@@ -202,13 +246,19 @@ export function DeltaBadge({ d, t, label }: { d?: Delta; t: Theme; label?: strin
 
 const styles = StyleSheet.create({
   delta: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2, minWidth: 50, alignItems: 'center' },
-  strip: { flexDirection: 'row', height: 52, borderRadius: 10, overflow: 'hidden', gap: 2 },
-  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
-  swatch: { width: 12, height: 12, borderRadius: 3 },
+  donut: { alignSelf: 'center', width: 176, height: 176 },
+  donutCentre: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  donutTotal: { fontFamily: fonts.display, fontSize: 22, fontVariant: ['tabular-nums'] },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, minHeight: 44 },
+  swatch: { width: 10, height: 10, borderRadius: 3 },
+  more: { alignSelf: 'flex-start', marginTop: 6, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 40 },
+  nets: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10, rowGap: 8 },
+  net: { flexGrow: 1, flexBasis: 72, alignItems: 'center' },
+  netValue: { fontSize: 13, fontVariant: ['tabular-nums'] },
   legendName: { flex: 1, fontSize: 15 },
   num: { fontVariant: ['tabular-nums'], fontWeight: '500', fontSize: 15 },
   pct: { width: 40, textAlign: 'right', fontVariant: ['tabular-nums'], fontSize: 13 },
   caption: { marginTop: 6, fontSize: 13 },
   rankHead: { flexDirection: 'row', gap: 12 },
-  track: { height: 6, borderRadius: 3, marginVertical: 5, overflow: 'hidden' },
+  track: { height: 8, borderRadius: 4, marginVertical: 5, overflow: 'hidden' },
 });

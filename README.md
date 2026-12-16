@@ -108,7 +108,7 @@ handling changes.
   when a PDF needs it (the website serves the same files at `pdfjs/`). The reader page's Content Security Policy
   blocks all network access, so PDFs are read fully offline. To upgrade pdf.js, change the `pdfjs-dist` version in
   both apps and run `npm install`.
-- **Web:** no third-party requests. The Inter font is self-hosted, and the production build carries a Content
+- **Web:** no third-party requests. The Inter and Space Grotesk fonts are self-hosted, and the production build carries a Content
   Security Policy that allows only this origin, so statement data cannot be sent elsewhere even by injected script.
   `apps/web/public/_headers` sends the same policy plus `frame-ancestors` and other security headers on Netlify and
   Cloudflare Pages; set the same headers on other hosts.
@@ -122,7 +122,10 @@ handling changes.
 - **Categories:** edit the ordered rules in `packages/core/src/categorize.ts`. First match wins; `only` limits a rule
   to credits or debits. Add a test in `packages/core/test/core.test.ts`.
 - **Icons:** every web and mobile icon comes from one SVG in `scripts/make_icons.mjs`; edit it and run `npm run icons`.
-- **Colours:** `packages/core/src/palette.ts` (categories), `apps/web/src/styles.css` and `apps/mobile/src/theme.ts`.
+- **Look ("Clarity"):** soft grey page, white rounded cards, one dark hero card, an indigo accent, teal for money in
+  and orange for money out; Space Grotesk for headings and big numbers, Inter for text. Colours live in
+  `packages/core/src/palette.ts` (categories), `apps/web/src/styles.css` and `apps/mobile/src/theme.ts`; keep the
+  last two in step. The mobile app loads its fonts with `expo-font` and falls back to the system font if they fail.
 - **A bank layout that doesn't parse:** run its text through `itemsToLines()` in `pdf.ts` to see how lines are
   reconstructed; most issues are a header word not recognised in `headerColumns()` or an extra stop phrase in
   `STOP_LINE`.

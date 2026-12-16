@@ -13,7 +13,7 @@ export function Loans({ t, loans }: { t: Theme; loans: LoanSummary[] }) {
 
   return (
     <Block t={t} title="Loans" note="From your loan statements. Their EMIs are counted once, from your bank account.">
-      <View style={[styles.total, { backgroundColor: t.area, borderColor: t.rule }]}>
+      <View style={[styles.total, { backgroundColor: t.accentSoft, borderColor: t.accentSoft }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.muted, fontSize: 12 }}>Principal still owed</Text>
           <Text style={[styles.big, { color: t.ink }]}>{inr(owed, { decimals: false })}</Text>

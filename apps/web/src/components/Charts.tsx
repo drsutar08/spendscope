@@ -8,41 +8,68 @@ function niceMax(v: number) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-/** The headline graphic: one strip, every rupee spent, split by category. */
-export function SpendStrip({
+const LEGEND_ROWS = 7;
+
+/** Spending by category: a donut and a legend. Both pick a category. */
+export function SpendDonut({
   data, onPick, active, delta, compareLabel,
 }: { data: CategoryTotal[]; onPick?: (c: string) => void; active?: string; delta?: Record<string, Delta>; compareLabel?: string }) {
+  const [all, setAll] = useState(false);
   const total = data.reduce((a, b) => a + b.total, 0);
+  const R = 80, C = 2 * Math.PI * R;
+  let at = 0;
+  // Keep the picked category visible even when the legend is cut short.
+  const shown = all ? data : data.filter((c, i) => i < LEGEND_ROWS || c.category === active);
   return (
-    <div className="strip-wrap">
-      <div className="strip" role="img" aria-label="Spending split by category">
-        {data.map((c) => (
-          <button
-            key={c.category}
-            className={`strip-seg ${active && active !== c.category ? 'dim' : ''}`}
-            style={{ flexGrow: c.total, background: categoryColor(c.category) }}
-            title={`${c.category}: ${formatINR(c.total)} (${Math.round(c.share * 100)}%)`}
-            onClick={() => onPick?.(c.category)}
-            aria-label={`${c.category}, ${formatINR(c.total)}`}
-          />
-        ))}
+    <div className="donut-wrap">
+      <div className="donut">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Spending split by category">
+          <circle cx="100" cy="100" r={R} fill="none" stroke="var(--track)" strokeWidth="28" />
+          {data.map((c) => {
+            const len = total ? (c.total / total) * C : 0;
+            const gap = data.length > 1 && len > 3 ? 1.5 : 0;
+            const seg = (
+              <circle
+                key={c.category}
+                className={`donut-seg${active === c.category ? ' on' : active ? ' dim' : ''}`}
+                cx="100" cy="100" r={R} strokeWidth="28" stroke={categoryColor(c.category)}
+                strokeDasharray={`${Math.max(len - gap, 0.01)} ${C}`} strokeDashoffset={-at}
+                transform="rotate(-90 100 100)"
+                onClick={() => onPick?.(c.category)}
+              >
+                <title>{`${c.category}: ${formatINR(c.total)} (${Math.round(c.share * 100)}%)`}</title>
+              </circle>
+            );
+            at += len;
+            return seg;
+          })}
+        </svg>
+        <div className="donut-centre">
+          <span>Spent</span>
+          <strong>{formatINRCompact(total, 2)}</strong>
+        </div>
       </div>
       <ol className="strip-legend">
-        {data.map((c) => (
+        {shown.map((c) => (
           <li key={c.category}>
-            <button
-              className={active === c.category ? 'on' : ''}
-              onClick={() => onPick?.(c.category)}
-              aria-pressed={active === c.category}
-            >
+            <button className={active === c.category ? 'on' : ''} onClick={() => onPick?.(c.category)} aria-pressed={active === c.category}>
               <i style={{ background: categoryColor(c.category) }} />
-              <span className="name">{c.category}</span>
-              <span className="amt">{formatINR(c.total, { decimals: false })}</span>
+              <span className="name">
+                {c.category}
+                <span className="pct">{total ? Math.round((c.total / total) * 100) : 0}%</span>
+              </span>
               <DeltaBadge d={delta?.[c.category]} label={compareLabel} show={!!delta} />
-              <span className="pct">{total ? Math.round((c.total / total) * 100) : 0}%</span>
+              <span className="amt">{formatINR(c.total, { decimals: false })}</span>
             </button>
           </li>
         ))}
+        {data.length > LEGEND_ROWS && (
+          <li>
+            <button className="btn ghost small legend-more" onClick={() => setAll((x) => !x)} aria-expanded={all}>
+              {all ? 'Show fewer' : `Show all ${data.length} categories`}
+            </button>
+          </li>
+        )}
       </ol>
     </div>
   );
@@ -53,7 +80,7 @@ export function MonthlyBars({ data }: { data: MonthTotal[] }) {
   const W = 640, H = 240, L = 48, B = 26, T = 12;
   const max = niceMax(Math.max(...data.map((d) => Math.max(d.credit, d.debit)), 1));
   const slot = (W - L) / Math.max(data.length, 1);
-  const bw = Math.min(28, slot / 3);
+  const bw = Math.min(30, slot / 3);
   const y = (v: number) => T + (H - T - B) * (1 - v / max);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
   const h = hover != null ? data[hover] : null;
@@ -74,8 +101,8 @@ export function MonthlyBars({ data }: { data: MonthTotal[] }) {
           return (
             <g key={d.month} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={cx - slot / 2} y={T} width={slot} height={H - T - B} fill="transparent" />
-              <rect x={cx - bw - 2} y={y(d.credit)} width={bw} height={y(0) - y(d.credit)} className="bar-in" rx="3" />
-              <rect x={cx + 2} y={y(d.debit)} width={bw} height={y(0) - y(d.debit)} className="bar-out" rx="3" />
+              <rect x={cx - bw - 2} y={y(d.credit)} width={bw} height={y(0) - y(d.credit)} className="bar-in" rx={Math.min(7, bw / 3)} />
+              <rect x={cx + 2} y={y(d.debit)} width={bw} height={y(0) - y(d.debit)} className="bar-out" rx={Math.min(7, bw / 3)} />
               <text x={cx} y={H - 8} className="axis" textAnchor="middle">
                 {d.label}
               </text>
@@ -93,12 +120,23 @@ export function MonthlyBars({ data }: { data: MonthTotal[] }) {
           </>
         ) : (
           <>
-            <span className="in">Money in</span>
-            <span className="out">Money out</span>
-            <span className="muted">Hover a month for totals</span>
+            <span className="muted">Hover a month for its totals</span>
           </>
         )}
       </figcaption>
+      {data.length <= 12 && (
+        <ul className="month-nets" aria-label="Kept or overspent each month">
+          {data.map((d) => (
+            <li key={d.month}>
+              <b>{d.label}</b>
+              <span className={d.net >= 0 ? 'in' : 'out'}>
+                {d.net >= 0 ? '+' : '−'}
+                {formatINR(Math.abs(d.net), { decimals: false })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </figure>
   );
 }

@@ -141,12 +141,14 @@ export function formatINR(n: number, opts: { decimals?: boolean } = {}): string 
 }
 
 /** Compact form for chart axes: ₹1.2L, ₹3.4Cr, ₹12K. */
-export function formatINRCompact(n: number): string {
+/** "₹2.6L", "₹45K". `digits` sets the decimals kept (trailing zeros are dropped). */
+export function formatINRCompact(n: number, digits = 1): string {
   const sign = n < 0 ? '-' : '';
   const a = Math.abs(n);
-  if (a >= 1e7) return `${sign}₹${(a / 1e7).toFixed(1).replace(/\.0$/, '')}Cr`;
-  if (a >= 1e5) return `${sign}₹${(a / 1e5).toFixed(1).replace(/\.0$/, '')}L`;
-  if (a >= 1e3) return `${sign}₹${(a / 1e3).toFixed(1).replace(/\.0$/, '')}K`;
+  const f = (v: number) => (digits > 0 ? v.toFixed(digits).replace(/\.?0+$/, '') : v.toFixed(0));
+  if (a >= 1e7) return `${sign}₹${f(a / 1e7)}Cr`;
+  if (a >= 1e5) return `${sign}₹${f(a / 1e5)}L`;
+  if (a >= 1e3) return `${sign}₹${f(a / 1e3)}K`;
   return `${sign}₹${Math.round(a)}`;
 }
 

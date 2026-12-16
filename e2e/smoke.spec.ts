@@ -34,7 +34,7 @@ async function upload(page: Page, file: string) {
   await page.locator('input[type=file]').setInputFiles(join(SAMPLES, file));
 }
 
-const headline = (page: Page) => page.locator('h1', { hasText: 'came in' });
+const headline = (page: Page) => page.locator('.hero h1');
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');

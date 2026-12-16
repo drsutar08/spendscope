@@ -5,6 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { useFonts } from 'expo-font';
+// Per-weight imports, so only the three weights used are bundled.
+import { SpaceGrotesk_500Medium } from '@expo-google-fonts/space-grotesk/500Medium';
+import { SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk/600SemiBold';
+import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk/700Bold';
 import {
   accountLabel,
   analyze,
@@ -20,7 +25,7 @@ import {
   type Period,
   type Transaction,
 } from '@bsa/core';
-import { themes, type Mode } from './theme';
+import { fonts, themes, type Mode } from './theme';
 import { PdfExtractor, PdfPasswordError, type PdfExtractorHandle } from './lib/PdfExtractor';
 import { readStatement, type PickedFile } from './lib/readFile';
 import { clear, emptySaved, load, save, type Saved } from './lib/storage';
@@ -51,6 +56,9 @@ export default function App() {
   const [hide, setHide] = useState(false);
   const [prefsReady, setPrefsReady] = useState(false);
   const t = themes[mode];
+  // Headings use Space Grotesk; if it cannot load, the system font is used instead.
+  const [fontsLoaded, fontError] = useFonts({ SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold });
+  const fontsReady = fontsLoaded || !!fontError;
 
   useEffect(() => {
     load().then(setSaved);
@@ -217,9 +225,10 @@ export default function App() {
           <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
           {Platform.OS !== 'web' && <PdfExtractor ref={pdf} />}
 
-          <View style={[styles.topbar, { borderBottomColor: t.rule }]}>
+          <View style={[styles.topbar, { backgroundColor: t.surface }]}>
             <Image source={require('../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
             <Text style={[styles.brand, { color: t.ink }]}>Spendscope</Text>
+            {!hasData && <Text style={[styles.pill, { color: t.ink2, backgroundColor: t.track }]}>On-device</Text>}
             <View style={styles.actions}>
               {hasData && (
                 <Pressable
@@ -228,7 +237,7 @@ export default function App() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: hide }}
                   accessibilityLabel={hide ? 'Show amounts' : 'Hide amounts'}
-                  style={[styles.iconBtn, { borderColor: hide ? t.accent : t.ruleStrong, backgroundColor: hide ? t.area : 'transparent' }]}
+                  style={[styles.iconBtn, { backgroundColor: hide ? t.accentSoft : t.paper }]}
                 >
                   <Text style={[styles.iconGlyph, { color: hide ? t.accent : t.ink, fontSize: 12, fontWeight: '700' }]}>{hide ? '₹ off' : '₹ on'}</Text>
                 </Pressable>
@@ -238,24 +247,25 @@ export default function App() {
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                style={[styles.iconBtn, { borderColor: t.ruleStrong }]}
+                style={[styles.iconBtn, { backgroundColor: t.paper }]}
               >
                 <Text style={[styles.iconGlyph, { color: t.ink }]}>{mode === 'dark' ? '☀' : '☾'}</Text>
               </Pressable>
               {hasData && (
-                <Pressable onPress={confirmClear} hitSlop={10}>
-                  <Text style={{ color: t.out }}>Clear</Text>
+                <Pressable onPress={confirmClear} hitSlop={6} accessibilityRole="button" style={[styles.iconBtn, { backgroundColor: t.paper, paddingHorizontal: 12 }]}>
+                  <Text style={{ color: t.out, fontWeight: '500' }}>Clear</Text>
                 </Pressable>
               )}
             </View>
           </View>
 
           <View style={{ flex: 1 }}>
-            {!saved ? (
+            {!saved || !fontsReady ? (
               <ActivityIndicator style={{ marginTop: 60 }} color={t.accent} />
             ) : showUpload ? (
               <UploadScreen
                 t={t}
+                intro={!hasData}
                 busy={busy}
                 locked={locked[0]}
                 warnings={warnings}
@@ -310,7 +320,7 @@ export default function App() {
           </View>
 
           {hasData && (
-            <SafeAreaView edges={['bottom']} style={[styles.tabs, { backgroundColor: t.surface, borderTopColor: t.rule }]}>
+            <SafeAreaView edges={['bottom']} style={[styles.tabs, { backgroundColor: t.surface }]}>
               {(
                 [
                   ['overview', 'Overview'],
@@ -319,8 +329,9 @@ export default function App() {
                 ] as const
               ).map(([key, label]) => (
                 <Pressable key={key} onPress={() => setTab(key)} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: tab === key }}>
-                  <View style={[styles.tabMark, { backgroundColor: tab === key ? t.accent : 'transparent' }]} />
-                  <Text style={{ color: tab === key ? t.ink : t.muted, fontWeight: tab === key ? '600' : '400' }}>{label}</Text>
+                  <View style={[styles.tabPill, { backgroundColor: tab === key ? t.accentSoft : 'transparent' }]}>
+                    <Text style={{ color: tab === key ? t.accent : t.muted, fontWeight: tab === key ? '600' : '500' }}>{label}</Text>
+                  </View>
                 </Pressable>
               ))}
             </SafeAreaView>
@@ -333,13 +344,14 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  topbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  logo: { width: 28, height: 28, borderRadius: 7 },
-  brand: { fontSize: 18, fontWeight: '700' },
-  actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBtn: { minWidth: 36, height: 36, paddingHorizontal: 8, borderWidth: 1, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  topbar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 8, marginBottom: 4, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, borderRadius: 18 },
+  logo: { width: 32, height: 32, borderRadius: 9 },
+  brand: { fontSize: 19, fontFamily: fonts.displayBold, letterSpacing: -0.2 },
+  pill: { fontSize: 12, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconBtn: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   iconGlyph: { fontSize: 16, lineHeight: 20, textAlign: 'center', includeFontPadding: false },
-  tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 0, paddingBottom: 12, gap: 8 },
-  tabMark: { height: 3, width: 32, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
+  tabs: { flexDirection: 'row', paddingHorizontal: 8, paddingTop: 8 },
+  tab: { flex: 1, alignItems: 'center', paddingBottom: 8 },
+  tabPill: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
 });

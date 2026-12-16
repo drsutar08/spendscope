@@ -27,7 +27,7 @@ export function Forecast({ t, analysis }: { t: Theme; analysis: Analysis }) {
 
   return (
     <Block t={t} title={`Looking ahead to ${label}`} note="An estimate from what repeats each month. It cannot know about one-off payments.">
-      <View style={[styles.hero, { backgroundColor: t.area, borderColor: t.rule }]}>
+      <View style={[styles.hero, { backgroundColor: t.accentSoft, borderColor: t.accentSoft }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.muted, fontSize: 12 }}>{start != null ? `Balance on ${formatDate(f.endDate)}` : 'Expected change'}</Text>
           <Text style={[styles.big, { color: t.ink }]}>{start != null ? inr(start, { decimals: false }) : signed(change)}</Text>
