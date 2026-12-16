@@ -15,7 +15,8 @@
     "samples": "python3 scripts/make_samples.py",
     "postinstall": "node scripts/bundle-pdfjs-mobile.mjs",
     "icons": "node scripts/make_icons.mjs",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "store-screens": "node scripts/make_store_screens.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
