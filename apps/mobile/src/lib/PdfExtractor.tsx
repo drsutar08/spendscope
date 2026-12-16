@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import type { PdfTextItem } from '@bsa/core';
 import { PDF_READER_HTML } from './pdfReaderHtml';
+import { PDFJS_ASSETS } from './pdfjsAssets.generated';
 
 export class PdfPasswordError extends Error {
   constructor(public incorrect: boolean) {
@@ -53,6 +54,12 @@ export const PdfExtractor = forwardRef<PdfExtractorHandle>(function PdfExtractor
     if (msg.type === 'ready') {
       ready.current = true;
       queue.current.splice(0).forEach((f) => f());
+      return;
+    }
+    if (msg.type === 'asset') {
+      // pdf.js wants a character map or standard font: hand over the bundled copy (null -> not found).
+      const data = Object.prototype.hasOwnProperty.call(PDFJS_ASSETS, msg.path) ? PDFJS_ASSETS[msg.path] : null;
+      web.current?.injectJavaScript(`window.__asset(${Number(msg.id)}, ${JSON.stringify(data)}); true;`);
       return;
     }
     if (msg.type === 'loadError') {

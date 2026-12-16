@@ -13,6 +13,9 @@ function loadPdfjs() {
   });
 }
 
+// Absolute URLs: the pdf.js worker fetches these itself, and a relative URL would resolve against the worker's script.
+const pdfjsDataUrl = (dir: string) => new URL(`${import.meta.env.BASE_URL}pdfjs/${dir}/`, document.baseURI).href;
+
 /** Thrown when a PDF is locked. `incorrect` is true after a wrong password. */
 export class PasswordRequiredError extends Error {
   constructor(public incorrect: boolean) {
@@ -22,7 +25,15 @@ export class PasswordRequiredError extends Error {
 
 async function pdfItems(data: ArrayBuffer, password?: string): Promise<PdfTextItem[]> {
   const pdfjs = await loadPdfjs();
-  const task = pdfjs.getDocument({ data: new Uint8Array(data), password, isEvalSupported: false });
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(data),
+    password,
+    isEvalSupported: false,
+    // Served by the pdfjsData plugin in vite.config.ts; fetched only when a PDF needs them.
+    cMapUrl: pdfjsDataUrl('cmaps'),
+    cMapPacked: true,
+    standardFontDataUrl: pdfjsDataUrl('standard_fonts'),
+  });
   let doc;
   try {
     doc = await task.promise;

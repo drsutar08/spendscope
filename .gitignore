@@ -7,3 +7,6 @@ web-build/
 ios/
 android/
 apps/mobile/src/lib/pdfjs.generated.ts
+apps/mobile/src/lib/pdfjsAssets.generated.ts
+test-results/
+playwright-report/

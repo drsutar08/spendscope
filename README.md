@@ -43,6 +43,8 @@ Requires Node 18+ (20 or 22 recommended).
 ```bash
 npm install            # installs all workspaces
 npm test               # run the core tests
+npm run e2e            # browser smoke tests against the web build (run npm run web:build first;
+                       # once: npx playwright install chromium)
 npm run web            # website at http://localhost:5173
 npm run mobile         # starts Expo; scan the QR code with Expo Go
 ```
@@ -60,7 +62,9 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 
 - **Website:** `npm run web:build` produces `apps/web/dist/`, a static site you can host on Netlify, Vercel,
   Cloudflare Pages, GitHub Pages or any web server.
-  Every push to `main` deploys it to GitHub Pages (`.github/workflows/deploy-web.yml`, after the core tests pass).
+  Every push to `main` deploys it to GitHub Pages (`.github/workflows/deploy-web.yml`) once the core tests and the
+  Playwright smoke tests in `e2e/` pass. The smoke tests upload every sample, check the totals and exports, try the
+  locked PDF's password, and fail on any error, CSP violation or third-party request.
   The build uses relative paths, so it works at a domain root or under a sub-path. GitHub Pages ignores
   `public/_headers`; the Content Security Policy still applies through the page's <meta> tag, but `frame-ancestors`
   and the other headers need a host that supports custom headers.
@@ -86,7 +90,9 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 - **Mobile:** files are read with `expo-file-system`; results are kept in AsyncStorage inside the app.
 - **PDF on mobile:** React Native has no PDF text extractor, so a hidden WebView runs pdf.js. pdf.js (the
   `pdfjs-dist` legacy build) ships inside the app: `npm install` runs `scripts/bundle-pdfjs-mobile.mjs`, which writes
-  `apps/mobile/src/lib/pdfjs.generated.ts` (generated, not checked in). The reader page's Content Security Policy
+  `apps/mobile/src/lib/pdfjs.generated.ts` and `pdfjsAssets.generated.ts` (generated, not checked in). The second
+  holds pdf.js's character maps and standard fonts; the reader page asks the app for one over the message bridge
+  when a PDF needs it (the website serves the same files at `pdfjs/`). The reader page's Content Security Policy
   blocks all network access, so PDFs are read fully offline. To upgrade pdf.js, change the `pdfjs-dist` version in
   both apps and run `npm install`.
 - **Web:** no third-party requests. The Inter font is self-hosted, and the production build carries a Content

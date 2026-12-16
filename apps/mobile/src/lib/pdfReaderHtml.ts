@@ -24,9 +24,33 @@ function blobUrl(src){ return URL.createObjectURL(new Blob([src], { type: 'text/
 </script>
 </head><body><script>
 function b64ToBytes(b64){ var s = atob(b64), n = s.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = s.charCodeAt(i); return a; }
+// pdf.js asks for character maps and standard fonts with fetch(). There is no network here: this stand-in asks the
+// app for the file over the message bridge (the data is bundled with the app) and refuses every other URL.
+var DATA_URL = 'https://localhost/pdfjs/';
+var assetWaits = {}, nextAsset = 1;
+window.fetch = function(url){
+  var path = String(url && url.url || url);
+  if (path.indexOf(DATA_URL) !== 0) return Promise.reject(new TypeError('Network access is disabled in the PDF reader.'));
+  return new Promise(function(resolve, reject){
+    var id = nextAsset++;
+    assetWaits[id] = { resolve: resolve, reject: reject };
+    send({ type: 'asset', id: id, path: path.slice(DATA_URL.length) });
+  });
+};
+window.__asset = function(id, b64){
+  var w = assetWaits[id]; if (!w) return;
+  delete assetWaits[id];
+  if (b64 == null) w.resolve(new Response(null, { status: 404, statusText: 'Not Found' }));
+  else w.resolve(new Response(b64ToBytes(b64), { status: 200 }));
+};
 window.extract = async function(id, b64, password){
   try {
-    var task = pdfjsLib.getDocument({ data: b64ToBytes(b64), password: password || undefined, isEvalSupported: false });
+    var task = pdfjsLib.getDocument({
+      data: b64ToBytes(b64), password: password || undefined, isEvalSupported: false,
+      cMapUrl: DATA_URL + 'cmaps/', cMapPacked: true, standardFontDataUrl: DATA_URL + 'standard_fonts/',
+      // The worker has its own fetch, which cannot see the stand-in above: load these on this thread instead.
+      useWorkerFetch: false
+    });
     var doc = await task.promise;
     var items = [];
     for (var p = 1; p <= doc.numPages; p++) {
