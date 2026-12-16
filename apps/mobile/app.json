@@ -19,7 +19,14 @@
         "monochromeImage": "./assets/adaptive-monochrome.png"
       }
     },
-    "plugins": [],
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ]
+    ],
     "web": {
       "bundler": "metro",
       "output": "single",

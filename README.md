@@ -91,9 +91,16 @@ screen. Use that URL for the Google Play and App Store listings. Update it, and 
 handling changes.
 
 
-- **Web:** files are read with the browser File API; results are kept in `localStorage` in that browser only.
-  "Clear data" removes them.
-- **Mobile:** files are read with `expo-file-system`; results are kept in AsyncStorage inside the app.
+- **Web:** files are read with the browser File API. Saved results (statements, category changes, budgets, savings
+  goal) are encrypted with AES-256-GCM under a non-extractable Web Crypto key; key and data live in IndexedDB for
+  the site (`apps/web/src/lib/vault.ts`). Only the theme and "hide amounts" settings stay in plain `localStorage`.
+  "Clear data" removes the statements and category changes.
+- **Mobile:** files are read with `expo-file-system`. The same data is sealed with AES-256-GCM (`@noble/ciphers`,
+  since Hermes has no Web Crypto) and kept in AsyncStorage; the key is in Android Keystore / iOS Keychain via
+  `expo-secure-store`, this device only and excluded from backups (`apps/mobile/src/lib/vault.ts`). A backup restored
+  on another phone therefore starts empty.
+- **Sealed format:** shared in `packages/core/src/vault.ts` and tested in `packages/core/test/vault.test.ts`. Data
+  saved in the clear by older versions is encrypted on first start, and the plain copy deleted.
 - **PDF on mobile:** React Native has no PDF text extractor, so a hidden WebView runs pdf.js. pdf.js (the
   `pdfjs-dist` legacy build) ships inside the app: `npm install` runs `scripts/bundle-pdfjs-mobile.mjs`, which writes
   `apps/mobile/src/lib/pdfjs.generated.ts` and `pdfjsAssets.generated.ts` (generated, not checked in). The second

@@ -1,5 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { LoanSummary, Transaction } from '@bsa/core';
+import { readSealed, removeSealed, writeSealed } from './vault';
 
 const KEY = 'bsa:v1';
 
@@ -10,11 +10,11 @@ export interface Saved {
 
 export const emptySaved = (): Saved => ({ statements: [], overrides: { byId: {}, byMerchant: {} } });
 
-/** Stored only in this app's private storage on the phone. */
+/** Stored only on this phone, encrypted with a key held in Keystore / Keychain (see vault.ts). */
 export async function load(): Promise<Saved> {
   try {
-    const raw = await AsyncStorage.getItem(KEY);
-    return raw ? { ...emptySaved(), ...JSON.parse(raw) } : emptySaved();
+    const saved = await readSealed<Saved>(KEY);
+    return saved ? { ...emptySaved(), ...saved } : emptySaved();
   } catch {
     return emptySaved();
   }
@@ -22,7 +22,7 @@ export async function load(): Promise<Saved> {
 
 export async function save(s: Saved): Promise<void> {
   try {
-    await AsyncStorage.setItem(KEY, JSON.stringify(s));
+    await writeSealed(KEY, s);
   } catch {
     /* keep working in memory */
   }
@@ -30,7 +30,7 @@ export async function save(s: Saved): Promise<void> {
 
 export async function clear(): Promise<void> {
   try {
-    await AsyncStorage.removeItem(KEY);
+    await removeSealed(KEY);
   } catch {
     /* ignore */
   }

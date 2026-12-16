@@ -1,5 +1,6 @@
 export * from './types';
 export * from './utils';
+export * from './vault';
 export * from './csv';
 export * from './categorize';
 export * from './transaction';

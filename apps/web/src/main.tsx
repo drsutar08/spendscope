@@ -3,12 +3,16 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { openVault } from './lib/vault';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
+// Saved data is encrypted: open it (and move any older plain copy into it) before the first render.
+openVault().then(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  ),
 );

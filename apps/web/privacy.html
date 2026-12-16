@@ -47,8 +47,12 @@
           <li>budgets, a savings goal, and display settings such as the theme and whether amounts are hidden</li>
         </ul>
         <p>
-          On the website this is kept in your browser's local storage for this site. In the app it is kept in the
-          app's private storage on your phone. Spendscope does not keep a copy anywhere else.
+          This data is encrypted (AES-256-GCM) with a key created on your device the first time you use Spendscope.
+          On the website the encrypted data and the key are kept in your browser's storage for this site, and the
+          browser does not let the key be read out. In the app the encrypted data is kept in the app's private storage,
+          and the key in your phone's secure key store (Android Keystore or iOS Keychain), which keeps it out of
+          backups. Display settings, the theme and whether amounts are hidden, are not encrypted. Spendscope does not
+          keep a copy anywhere else.
         </p>
 
         <h2>What Spendscope does not do</h2>
@@ -84,9 +88,14 @@
 
         <h2>Keeping your data safe</h2>
         <p>
-          Saved data is protected by your device and browser, not encrypted separately by Spendscope. Anyone who can
-          use your device, or your browser profile, could open Spendscope and see your saved analysis. Use a screen
-          lock, and on a shared computer clear your data when you finish.
+          Encryption protects saved data if the files are copied off your device, for example from a phone backup.
+          It does not stop someone who can use your unlocked device, or your browser profile, from opening Spendscope
+          and seeing your saved analysis, because Spendscope unlocks it automatically. Use a screen lock, and on a
+          shared computer clear your data when you finish.
+        </p>
+        <p>
+          Because the key never leaves the device, restoring a backup onto a new phone brings back the app but not
+          your saved analysis. Add your statements again.
         </p>
 
         <h2>Deleting your data</h2>

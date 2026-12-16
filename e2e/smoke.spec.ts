@@ -132,3 +132,71 @@ test('privacy policy: linked from the footer, loads under the CSP, links back to
   await expect(page.getByRole('heading', { name: 'See where your money went.' })).toBeVisible();
   await check();
 });
+
+/** Reads the vault's IndexedDB in the page: every stored value, and whether the key can be exported. */
+const readVault = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ values: Record<string, string>; keyExtractable: boolean | null }>((resolve, reject) => {
+        const r = indexedDB.open('spendscope');
+        r.onerror = () => reject(r.error);
+        r.onsuccess = () => {
+          const store = r.result.transaction('kv').objectStore('kv');
+          const values: Record<string, string> = {};
+          let keyExtractable: boolean | null = null;
+          const c = store.openCursor();
+          c.onsuccess = () => {
+            const cur = c.result;
+            if (!cur) return resolve({ values, keyExtractable });
+            if (cur.value instanceof CryptoKey) keyExtractable = cur.value.extractable;
+            else values[String(cur.key)] = cur.value;
+            cur.continue();
+          };
+        };
+      }),
+  );
+
+test('saved data is encrypted at rest with a key that cannot be exported', async ({ page }) => {
+  const check = await watch(page);
+  await upload(page, 'hdfc_style_statement.csv');
+  await expect(headline(page)).toContainText(FULL.in);
+  await expect.poll(async () => Object.keys((await readVault(page)).values)).toContain('bsa:v1');
+
+  const { values, keyExtractable } = await readVault(page);
+  expect(keyExtractable).toBe(false);
+  expect(values['bsa:v1'].startsWith('{"sealed":1,')).toBe(true);
+  for (const secret of ['ACME TECHNOLOGIES', 'hdfc_style_statement', '85000']) expect(values['bsa:v1']).not.toContain(secret);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => !['bsa:theme', 'bsa:hide'].includes(k)))).toEqual([]);
+  await check();
+});
+
+test('plain data saved by an older version is moved into the encrypted store', async ({ browser }) => {
+  // A fresh browser profile that only ever ran the old version: plain JSON in localStorage, no vault yet.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const check = await watch(page);
+  const txn = (id: string, type: 'credit' | 'debit', amount: number, description: string) => ({
+    id, date: '2024-04-0' + id, description, merchant: description, amount, type, category: type === 'credit' ? 'Salary' : 'Shopping', mode: 'UPI', source: 'old.csv',
+  });
+  const legacy = { statements: [{ name: 'old.csv', transactions: [txn('1', 'credit', 1000, 'LEGACY EMPLOYER'), txn('2', 'debit', 400, 'LEGACY SHOP')] }], overrides: { byId: {}, byMerchant: {} } };
+  await page.addInitScript((v) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('bsa:v1', JSON.stringify(v));
+    localStorage.setItem('bsa:goal', '5000');
+  }, legacy);
+
+  await page.goto('./');
+  await expect(headline(page)).toContainText('₹1,000');
+  await expect(headline(page)).toContainText('₹400');
+  expect(await page.evaluate(() => [localStorage.getItem('bsa:v1'), localStorage.getItem('bsa:goal')])).toEqual([null, null]);
+  const { values } = await readVault(page);
+  expect(values['bsa:v1'].startsWith('{"sealed":1,')).toBe(true);
+  expect(values['bsa:v1']).not.toContain('LEGACY');
+  expect(values['bsa:goal'].startsWith('{"sealed":1,')).toBe(true);
+
+  await page.reload(); // and it opens again from the encrypted copy alone
+  await expect(headline(page)).toContainText('₹1,000');
+  await check();
+  await context.close();
+});

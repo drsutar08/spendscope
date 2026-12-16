@@ -1,27 +1,15 @@
 import { useEffect, useState } from 'react';
 import { formatINR, type MonthTotal } from '@bsa/core';
+import { loadGoal, saveGoal } from '../lib/storage';
 
-const KEY = 'bsa:goal';
-const read = () => {
-  try {
-    return Number(localStorage.getItem(KEY)) || 0;
-  } catch {
-    return 0;
-  }
-};
+const read = loadGoal;
 
 /** A monthly "money kept" target. Kept = money in minus money out for that month. */
 export function SavingsGoal({ monthly }: { monthly: MonthTotal[] }) {
   const [goal, setGoal] = useState(read);
   const [draft, setDraft] = useState(() => (read() ? String(read()) : ''));
   const [editing, setEditing] = useState(() => !read());
-  useEffect(() => {
-    try {
-      goal ? localStorage.setItem(KEY, String(goal)) : localStorage.removeItem(KEY);
-    } catch {
-      /* ignore */
-    }
-  }, [goal]);
+  useEffect(() => saveGoal(goal), [goal]);
 
   const value = Number(draft.replace(/,/g, ''));
   const save = () => {
