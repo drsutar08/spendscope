@@ -203,6 +203,7 @@ export default function App() {
         <span>Spendscope reads statements on this device. Nothing is uploaded.</span>
         <nav aria-label="About">
           <a href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy policy</a>
+          <a href={`${import.meta.env.BASE_URL}terms.html`}>Terms</a>
           <a href="https://github.com/drsutar08/spendscope" rel="noopener">
             Source on GitHub
           </a>

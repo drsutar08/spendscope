@@ -93,7 +93,8 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
 The user-facing privacy policy is `apps/web/privacy.html`, published at
 <https://spendscope-4fe.pages.dev/privacy> (Cloudflare Pages; also on GitHub Pages as
 <https://drsutar08.github.io/spendscope/privacy.html>) and linked from the website footer and the app's statements
-screen. Use that URL for the Google Play and App Store listings. Update it, and its effective date, whenever data
+screen. Use that URL for the Google Play and App Store listings. The terms of service, `apps/web/terms.html`, are at
+<https://spendscope-4fe.pages.dev/terms>. Update it, and its effective date, whenever data
 handling changes.
 
 

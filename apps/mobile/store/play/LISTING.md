@@ -68,6 +68,7 @@ Spendscope is free, and its source code is public on GitHub. It is not affiliate
 - Email: required. Use an address you are happy to show publicly (Play displays it on the listing).
 - Website: `https://drsutar08.github.io/spendscope/`
 - Privacy policy: `https://spendscope-4fe.pages.dev/privacy`
+- Terms of service: `https://spendscope-4fe.pages.dev/terms`
 
 ## Graphics
 
@@ -89,6 +90,7 @@ publish, compare them with the app on a real phone and replace any that look dif
 | Section | Answer |
 | --- | --- |
 | Privacy policy | `https://spendscope-4fe.pages.dev/privacy` |
+| App-level trader status | **Not a trader** for this app: free, no ads, no purchases, made by an individual, not as a business. Change it if you start earning from the app. |
 | Ads | No, the app does not contain ads. |
 | App access | All functionality is available without special access (no login). |
 | Content rating | Fill in the IARC questionnaire: category Utility / productivity. Answer No to violence, sexual content, language, controlled substances, gambling and user interaction. Users cannot talk to each other or share content inside the app. Expect a rating of Everyone / 3+. |

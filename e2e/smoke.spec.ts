@@ -200,3 +200,15 @@ test('plain data saved by an older version is moved into the encrypted store', a
   await check();
   await context.close();
 });
+
+test('terms of service: linked from the footer and from the privacy policy, loads under the CSP', async ({ page }) => {
+  const check = await watch(page);
+  await page.getByRole('link', { name: 'Terms', exact: true }).click();
+  await expect(page).toHaveURL(/\/spendscope\/terms\.html$/);
+  await expect(page).toHaveTitle('Terms of service — Spendscope');
+  await expect(page.getByRole('heading', { name: 'No warranty' })).toBeVisible();
+  await page.goto('./privacy.html');
+  await page.getByRole('link', { name: 'terms of service' }).click();
+  await expect(page).toHaveURL(/\/spendscope\/terms\.html$/);
+  await check();
+});

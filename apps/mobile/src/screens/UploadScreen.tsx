@@ -6,6 +6,7 @@ import type { PickedFile } from '../lib/readFile';
 
 /** The same policy the website links to; app stores also ask for this URL. */
 export const PRIVACY_URL = 'https://spendscope-4fe.pages.dev/privacy';
+export const TERMS_URL = 'https://spendscope-4fe.pages.dev/terms';
 
 export interface LockedFile {
   file: PickedFile;
@@ -228,9 +229,14 @@ export function UploadScreen({ t, intro, busy, locked, warnings, statements, onP
         </>
       )}
 
-      <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" hitSlop={8} style={styles.privacy}>
-        <Text style={{ color: t.accent, fontSize: 14, textDecorationLine: 'underline' }}>Privacy policy</Text>
-      </Pressable>
+      <View style={styles.links}>
+        <Pressable onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" hitSlop={8}>
+          <Text style={{ color: t.accent, fontSize: 14, textDecorationLine: 'underline' }}>Privacy policy</Text>
+        </Pressable>
+        <Pressable onPress={() => Linking.openURL(TERMS_URL)} accessibilityRole="link" hitSlop={8}>
+          <Text style={{ color: t.accent, fontSize: 14, textDecorationLine: 'underline' }}>Terms of service</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -263,5 +269,5 @@ const styles = StyleSheet.create({
   feature: { borderRadius: 18, padding: 16 },
   privacyCard: { gap: 4, paddingVertical: 18 },
   tip: { fontSize: 13, lineHeight: 19, marginTop: -4 },
-  privacy: { alignSelf: 'flex-start', paddingHorizontal: 4 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, paddingHorizontal: 4 },
 });

@@ -76,11 +76,12 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    // Two pages: the app, and the privacy policy (same CSP, font and styles, none of the app's code).
+    // The app, plus the privacy policy and terms pages (same CSP, font and styles, none of the app's code).
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('index.html', import.meta.url)),
         privacy: fileURLToPath(new URL('privacy.html', import.meta.url)),
+        terms: fileURLToPath(new URL('terms.html', import.meta.url)),
       },
     },
   },

@@ -1,4 +1,4 @@
-// Entry for privacy.html: the app's fonts, styles and saved theme, no app code.
+// Entry for privacy.html and terms.html: the app's fonts, styles and saved theme, no app code.
 import '@fontsource-variable/inter';
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/600.css';
