@@ -8,10 +8,10 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.spendscope.app"
+      "bundleIdentifier": "io.github.drsutar08.spendscope"
     },
     "android": {
-      "package": "com.spendscope.app",
+      "package": "io.github.drsutar08.spendscope",
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

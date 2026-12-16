@@ -74,7 +74,7 @@ Try it with the files in `samples/`. The locked PDF's password is `test1234`.
   `public/_headers`; the Content Security Policy still applies through the page's <meta> tag, but `frame-ancestors`
   and the other headers need a host that supports custom headers.
 - **Mobile:** use [EAS Build](https://docs.expo.dev/build/introduction/): `cd apps/mobile && npx eas build -p android`
-  (or `-p ios`). The bundle identifier is `com.spendscope.app` (in `app.json`); it cannot change after the first store release.
+  (or `-p ios`). The package name and bundle identifier are `io.github.drsutar08.spendscope` (in `app.json`); they cannot change after the first store release.
 
 ## Features
 
