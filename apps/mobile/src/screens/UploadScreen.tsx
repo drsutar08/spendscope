@@ -5,7 +5,7 @@ import { fonts, type Theme } from '../theme';
 import type { PickedFile } from '../lib/readFile';
 
 /** The same policy the website links to; app stores also ask for this URL. */
-export const PRIVACY_URL = 'https://drsutar08.github.io/spendscope/privacy.html';
+export const PRIVACY_URL = 'https://spendscope-4fe.pages.dev/privacy';
 
 export interface LockedFile {
   file: PickedFile;
