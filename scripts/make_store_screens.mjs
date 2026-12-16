@@ -5,6 +5,7 @@
 //
 // Input:  apps/mobile/store/play/screenshots/*.png   (1080 x 1920 app screens, from the sample statement)
 // Output: apps/mobile/store/play/promo/*.png         (1080 x 1920, ready to upload as phone screenshots)
+//         apps/mobile/store/play/foldable-promo/*.png (the foldable screenshots, same sizes as foldable/*.png)
 //         apps/mobile/store/play/promo/feature-graphic.png (1024 x 500, the listing's feature graphic)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -155,5 +156,102 @@ const wide = await browser.newPage({ viewport: { width: 1024, height: 500 } });
 await wide.setContent(feature);
 await wide.evaluate(() => document.fonts.ready);
 await wide.screenshot({ path: path.join(out, 'feature-graphic.png') });
+// Foldable screenshots: the same treatment, at each raw image's own size so Play's aspect ratios still hold.
+// Unfolded screens get a foldable frame with a faint hinge; the folded outer screen gets the phone frame.
+const foldSrc = path.join(play, 'foldable');
+const foldOut = path.join(play, 'foldable-promo');
+fs.mkdirSync(foldOut, { recursive: true });
+const FOLDS = [
+  { file: '01-unfolded-1x1-overview.png', a: 'Money in and out', b: 'at a glance', sub: 'Net, spend a month and balance, side by side.', left: ['rupee', 'amber'], right: ['bars', 'light'] },
+  { file: '02-unfolded-4x3-where-it-went.png', a: 'Know where', b: 'it went', sub: 'Spending by category.<br>Tap one to see its payments.', left: ['donut', 'light'], right: ['rupee', 'indigo'] },
+  { file: '03-folded-10x16-home.png', a: 'See where your', b: 'money went', sub: 'Pick a PDF, CSV or Excel statement.<br>Nothing is uploaded.', left: ['pdf', 'indigo'], right: ['lens', 'indigo'], folded: true },
+  { file: '04-unfolded-3x4-month-by-month.png', a: 'Month by month,', b: 'what repeats', sub: 'What you kept each month,<br>and every rent, EMI and bill.', left: ['repeat', 'indigo'], right: ['bars', 'light'] },
+  { file: '05-unfolded-1x1-home.png', a: 'Room to see', b: 'everything', sub: 'Your statement, read on the big screen. Nothing is uploaded.', left: ['pdf', 'indigo'], right: ['lock', 'indigo'] },
+];
+const pngSize = (file) => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+
+const foldPage = (s) => {
+  const img = path.join(foldSrc, s.file);
+  const [W, H] = pngSize(img);
+  const side = W / H > 1.2; // landscape: words on the left, device on the right
+  const f = side ? H * 0.085 : Math.min(W * 0.096, H * 0.072); // headline size; the rest follows it
+  const subSize = f * 0.365;
+  const subLines = (s.sub.match(/<br>/g) || []).length + 1;
+  // Text block
+  const tx = side ? W * 0.065 : 0;
+  const tw = side ? W * 0.4 : W;
+  const textH = 2.65 * f + subLines * subSize * 1.35;
+  const ty = side ? (H - textH) / 2 : f * 0.92;
+  // Device box
+  const [sw, sh] = pngSize(img).map(Number);
+  const box = side
+    ? { x: W * 0.47, y: H * 0.08, w: W * 0.5, h: H * 0.84 }
+    : { x: W * (s.folded ? 0.18 : 0.1), y: ty + textH + f * 0.55, w: W * (s.folded ? 0.64 : 0.8), h: 0 };
+  if (!side) box.h = H - box.y - H * 0.06;
+  const padK = s.folded ? 16 / 656 : 12 / 656;
+  // Screen width, so that frame + status bar + screenshot fit the box.
+  let dw = box.w / (1 + 2 * padK);
+  const fitH = (w) => w * sh / sw + 2 * padK * w + 46 * w / 656;
+  // Unfolded, upright: the device is wide and runs off the bottom edge, like a tablet held up to the camera.
+  const bleed = !side && !s.folded;
+  if (bleed) dw = (W * 0.84) / (1 + 2 * padK);
+  else if (fitH(dw) > box.h) dw = box.h / (sh / sw + 2 * padK + 46 / 656);
+  const pad = padK * dw, statusH = 46 * dw / 656, k = dw / 656;
+  const devW = dw + 2 * pad, devH = fitH(dw);
+  const devX = bleed ? (W - devW) / 2 : box.x + (box.w - devW) / 2, devY = side ? box.y + (box.h - devH) / 2 : box.y;
+  const bs = 190 * f / 104; // badge size
+  const align = side ? 'left' : 'center';
+  return { W, H, html: `<!doctype html><html><head><meta charset="utf-8"><style>
+${fontFaces}
+*{box-sizing:border-box;margin:0}
+body{width:${W}px;height:${H}px;overflow:hidden;position:relative;font-family:Inter,sans-serif;
+ background:radial-gradient(${W * 0.8}px ${H * 0.4}px at 0% 0%,#E4E2FF 0%,transparent 70%),radial-gradient(${W * 0.75}px ${H * 0.45}px at 100% 60%,#E9E6FF 0%,transparent 70%),linear-gradient(180deg,#F5F4FF,#ECEBFB)}
+.blob{position:absolute;border-radius:50%}
+.b1{width:${W * 0.48}px;height:${W * 0.48}px;left:${-W * 0.24}px;top:${-W * 0.18}px;background:#DCD8FF}
+.b2{width:${W * 0.36}px;height:${W * 0.36}px;right:${-W * 0.16}px;bottom:${-W * 0.1}px;background:#DCD8FF}
+.text{position:absolute;left:${tx}px;top:${ty}px;width:${tw}px;text-align:${align}}
+h1{font-family:'Space Grotesk';font-weight:700;font-size:${f}px;line-height:1.02;letter-spacing:${-f * 0.029}px;color:#111827}
+h1 span{display:block;background:linear-gradient(90deg,#4338CA,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:${f * 0.06}px}
+.swoosh{display:block;width:${f * 2.9}px;height:${f * 0.21}px;margin:${f * 0.02}px ${side ? '0' : 'auto'} 0 ${side ? `${f * 0.05}px` : 'auto'}}
+p{margin-top:${f * 0.26}px;font-size:${subSize}px;line-height:1.35;font-weight:500;color:#4B5263}
+.podium{position:absolute;left:${devX + devW * 0.04}px;width:${devW * 0.92}px;top:${devY + devH - devW * 0.08}px;height:${devW * 0.19}px;border-radius:50%;background:linear-gradient(180deg,#E3E0FF,#CFCBF6);box-shadow:0 30px 60px -20px rgba(55,48,163,.35)}
+.dev{position:absolute;left:${devX}px;top:${devY}px;width:${devW}px;padding:${pad}px;border-radius:${(s.folded ? 84 : 44) * k}px;
+ background:linear-gradient(145deg,#2A2F45,#0B0F19);box-shadow:0 0 0 ${3 * k}px #4B4F66 inset,0 50px 90px -30px rgba(17,24,39,.55),0 20px 40px -20px rgba(55,48,163,.4)}
+.screen{border-radius:${(s.folded ? 68 : 32) * k}px;overflow:hidden;background:#F3F4F8;position:relative}
+.status{height:${statusH}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${44 * k}px;font-size:${22 * k}px;font-weight:600;color:#111827}
+.icons{display:flex;gap:${8 * k}px;align-items:center}
+.icons svg{display:block;height:${20 * k}px;width:auto}
+.cam{position:absolute;top:${12 * k}px;${s.folded ? 'left:50%;transform:translateX(-50%)' : `right:${30 * k}px`};width:${24 * k}px;height:${24 * k}px;border-radius:50%;background:#0B0F19}
+.screen img{display:block;width:${dw}px}
+.hinge{position:absolute;top:0;bottom:0;left:50%;width:${28 * k}px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(17,24,39,.07) 50%,transparent);pointer-events:none}
+.badge{position:absolute;width:${bs}px;height:${bs}px;border-radius:${bs * 0.27}px;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 50px -20px rgba(55,48,163,.45),0 0 0 ${bs * 0.053}px rgba(255,255,255,.45)}
+.badge svg{width:${bs * 0.63}px;height:${bs * 0.63}px}
+.left{left:${Math.max(W * 0.02, devX - bs * 0.62)}px;top:${side ? devY + devH - bs * 0.62 : devY + Math.min(devH, H - devY) * 0.16}px;transform:rotate(-8deg)}
+.right{left:${Math.min(W - bs - W * 0.02, devX + devW - bs * 0.38)}px;top:${side ? devY - bs * 0.3 : devY + Math.min(devH, H - devY) * 0.6}px;transform:rotate(7deg)}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="text"><h1>${s.a}<span>${s.b}</span></h1>
+<svg class="swoosh" viewBox="0 0 300 22"><path d="M8 16 Q150 0 292 12" fill="none" stroke="#6D5AE6" stroke-width="7" stroke-linecap="round"/></svg>
+<p>${s.sub}</p></div>
+${bleed ? '' : '<div class="podium"></div>'}
+<div class="dev"><div class="screen">
+ <div class="status"><span>9:41</span>${statusIcons}</div>
+ <div class="cam"></div>
+ <img src="data:image/png;base64,${b64(img)}">
+ ${s.folded ? '' : '<div class="hinge"></div>'}
+</div></div>
+<div class="badge left" style="background:${tile[s.left[1]]}">${badge[s.left[0]].replaceAll('#fff', s.left[1] === 'light' ? '#3730A3' : '#fff')}</div>
+<div class="badge right" style="background:${tile[s.right[1]]}">${badge[s.right[0]].replaceAll('#fff', s.right[1] === 'light' ? '#3730A3' : '#fff')}</div>
+</body></html>` };
+};
+for (const s of FOLDS) {
+  const { W, H, html } = foldPage(s);
+  const t = await browser.newPage({ viewport: { width: W, height: H } });
+  await t.setContent(html);
+  await t.evaluate(() => document.fonts.ready);
+  await t.screenshot({ path: path.join(foldOut, s.file) });
+  await t.close();
+}
 await browser.close();
 console.log(`${SCREENS.length} store images and the feature graphic written to ${path.relative(root, out)}`);
+console.log(`${FOLDS.length} foldable store images written to ${path.relative(root, foldOut)}`);
