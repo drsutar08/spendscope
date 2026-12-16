@@ -8,6 +8,7 @@
 // Outputs:
 //   apps/mobile/assets/  icon.png, adaptive-icon.png, adaptive-background.png, adaptive-monochrome.png, splash-icon.png, favicon.png
 //   apps/web/public/     favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, maskable-512.png
+//   apps/mobile/store/play/  icon-512.png (Play listing icon), feature-graphic.png (1024 x 500)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,8 @@ import { Resvg } from '@resvg/resvg-js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mobile = path.join(root, 'apps/mobile/assets');
 const web = path.join(root, 'apps/web/public');
+const play = path.join(root, 'apps/mobile/store/play');
+fs.mkdirSync(play, { recursive: true });
 fs.mkdirSync(mobile, { recursive: true });
 fs.mkdirSync(web, { recursive: true });
 
@@ -90,6 +93,8 @@ const png = {
   [`${web}/icon-512.png`]: { size: 512, svg: svgDoc(scaled(0.92)) },
   [`${web}/maskable-512.png`]: { size: 512, svg: svgDoc(scaled(0.72)) }, // keep inside the 80% safe area
   [`${web}/favicon-48.png`]: { size: 48, svg: svgDoc(scaled(1.0, { mini: true, shadow: false })) },
+  // Google Play listing icon: full square, Play rounds the corners itself
+  [`${play}/icon-512.png`]: { size: 512, svg: svgDoc(scaled(0.92)) },
 };
 
 // favicon.svg: a rounded-square version that scales to any size (also the website's header logo)
@@ -113,5 +118,25 @@ head.writeUInt8(48, 6); head.writeUInt8(48, 7); head.writeUInt8(0, 8); head.writ
 head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(p48.length, 14); head.writeUInt32LE(22, 18);
 fs.writeFileSync(`${web}/favicon.ico`, Buffer.concat([head, p48]));
 fs.unlinkSync(`${web}/favicon-48.png`);
+
+// Google Play feature graphic (1024 x 500): the mark, the name and the promise, in Space Grotesk.
+const fontDir = path.join(root, 'node_modules/@expo-google-fonts/space-grotesk');
+const feature = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>${gradient()}</defs>
+  <rect width="1024" height="500" fill="url(#bg)"/><rect width="1024" height="500" fill="url(#bgg)"/>
+  <g transform="translate(230 250) scale(0.5)">${lens()}</g>
+  <text x="430" y="218" font-family="Space Grotesk" font-weight="700" font-size="76" fill="#FFFFFF" letter-spacing="-1.5">Spendscope</text>
+  <text x="432" y="282" font-family="Space Grotesk" font-weight="500" font-size="34" fill="#E0E3FF">See where your money went.</text>
+  <text x="432" y="330" font-family="Space Grotesk" font-weight="500" font-size="22" fill="${IN}">Read on your phone · nothing uploaded</text>
+</svg>`;
+const featurePng = new Resvg(feature, {
+  fitTo: { mode: 'width', value: 1024 },
+  font: {
+    loadSystemFonts: false,
+    defaultFontFamily: 'Space Grotesk',
+    fontFiles: ['500Medium/SpaceGrotesk_500Medium.ttf', '700Bold/SpaceGrotesk_700Bold.ttf'].map((f) => path.join(fontDir, f)),
+  },
+}).render().asPng();
+fs.writeFileSync(`${play}/feature-graphic.png`, featurePng);
 
 console.log('icons written');

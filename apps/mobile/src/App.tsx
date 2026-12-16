@@ -227,7 +227,9 @@ export default function App() {
 
           <View style={[styles.topbar, { backgroundColor: t.surface }]}>
             <Image source={require('../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-            <Text style={[styles.brand, { color: t.ink }]}>Spendscope</Text>
+            <Text style={[styles.brand, { color: t.ink }]} numberOfLines={1}>
+              Spendscope
+            </Text>
             {!hasData && <Text style={[styles.pill, { color: t.ink2, backgroundColor: t.track }]}>On-device</Text>}
             <View style={styles.actions}>
               {hasData && (
@@ -252,7 +254,7 @@ export default function App() {
                 <Text style={[styles.iconGlyph, { color: t.ink }]}>{mode === 'dark' ? '☀' : '☾'}</Text>
               </Pressable>
               {hasData && (
-                <Pressable onPress={confirmClear} hitSlop={6} accessibilityRole="button" style={[styles.iconBtn, { backgroundColor: t.paper, paddingHorizontal: 12 }]}>
+                <Pressable onPress={confirmClear} hitSlop={6} accessibilityRole="button" style={[styles.iconBtn, { backgroundColor: t.paper, paddingHorizontal: 10 }]}>
                   <Text style={{ color: t.out, fontWeight: '500' }}>Clear</Text>
                 </Pressable>
               )}
@@ -344,11 +346,12 @@ export default function App() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  topbar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 8, marginBottom: 4, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, borderRadius: 18 },
-  logo: { width: 32, height: 32, borderRadius: 9 },
-  brand: { fontSize: 19, fontFamily: fonts.displayBold, letterSpacing: -0.2 },
+  // Fits a 360 dp phone with all three buttons showing.
+  topbar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, marginTop: 8, marginBottom: 4, paddingLeft: 10, paddingRight: 6, paddingVertical: 6, borderRadius: 18 },
+  logo: { width: 30, height: 30, borderRadius: 8 },
+  brand: { flexShrink: 1, fontSize: 18, fontFamily: fonts.displayBold, letterSpacing: -0.2 },
   pill: { fontSize: 12, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
-  actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  actions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 },
   iconBtn: { minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   iconGlyph: { fontSize: 16, lineHeight: 20, textAlign: 'center', includeFontPadding: false },
   tabs: { flexDirection: 'row', paddingHorizontal: 8, paddingTop: 8 },
